@@ -94,7 +94,7 @@ const DEFAULT_SETTINGS = {
   showMusicPill: true,
   showWeather: false,
   syncAlbumBg: true,
-  wallpaperMode: "album",
+  wallpaperMode: "auto",
   mountainTime: "auto",
   visualizerMode: "off",
   musicStyle: "pill",
@@ -296,18 +296,12 @@ function applySettings() {
   }
 
   // Wallpaper mode & album art sync
-  const isMountain = settings.wallpaperMode === "mountain";
-  if (settingWallpaperMode) settingWallpaperMode.value = isMountain ? "mountain" : "album";
-  mountainTimeRow?.classList.toggle("hidden", !isMountain);
+  const modeVal = ["auto", "mountain", "album"].includes(settings.wallpaperMode) ? settings.wallpaperMode : "auto";
+  if (settingWallpaperMode) settingWallpaperMode.value = modeVal;
+  mountainTimeRow?.classList.toggle("hidden", modeVal === "album");
   if (settingMountainTime) settingMountainTime.value = settings.mountainTime || "auto";
 
-  if (isMountain) {
-    setBackgroundArtwork(getMountainAssetUrl());
-  } else if (!settings.syncAlbumBg) {
-    setBackgroundArtwork("");
-  } else {
-    setBackgroundArtwork(latestMusicState?.artwork || "");
-  }
+  setBackgroundArtwork(latestMusicState?.isPlaying ? (latestMusicState?.artwork || "") : "");
 
   // Sync settings modal inputs
   setting24h.checked = settings.use24Hour;
@@ -400,9 +394,21 @@ function updateClock() {
     day: "numeric",
   });
 
-  if (settings.wallpaperMode === "mountain" && settings.mountainTime === "auto") {
+  if (shouldShowMountain() && settings.mountainTime === "auto") {
     applyMountainAutoBlend();
   }
+}
+
+function shouldShowMountain() {
+  if (settings.wallpaperMode === "mountain") return true;
+  if (settings.wallpaperMode === "album") return false;
+  // Auto mode: show mountain unless music is actively playing with artwork (or user set a custom static bg)
+  const musicPlayingWithArt = Boolean(
+    settings.syncAlbumBg && latestMusicState?.isPlaying && latestMusicState?.hasTrack && latestMusicState?.artwork
+  );
+  if (musicPlayingWithArt) return false;
+  if (settings.customBg) return false;
+  return true;
 }
 
 /* ---------- Dynamic Mountain (Beta) & Wallpaper Crossfade ---------- */
@@ -481,7 +487,7 @@ function getMountainAssetUrl() {
 }
 
 function setBackgroundArtwork(url) {
-  const isMountain = settings.wallpaperMode === "mountain";
+  const isMountain = shouldShowMountain();
   if (isMountain && settings.mountainTime === "auto") {
     applyMountainAutoBlend();
     return;
