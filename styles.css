@@ -1,3 +1,16 @@
+@font-face {
+  font-family: "Esperano";
+  src:
+    local("Esperano"),
+    local("Esperano Regular"),
+    url("fonts/Esperano.woff2") format("woff2"),
+    url("fonts/Esperano.ttf") format("truetype"),
+    url("fonts/Esperano.otf") format("opentype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Geist", "Inter", sans-serif;
   --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
@@ -162,7 +175,7 @@ body {
 }
 
 .hero-clock {
-  font-family: var(--font-system);
+  font-family: "Esperano", var(--font-system);
   font-size: clamp(76px, 11vw, 116px);
   font-weight: 500;
   line-height: 1;
