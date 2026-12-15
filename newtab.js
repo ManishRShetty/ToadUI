@@ -13,6 +13,10 @@ const DEFAULT_SETTINGS = {
   clockSizeVh: 46,
   bgBlurPx: 11,
   customBg: "",
+  clockFont: "esperano",
+  customFontData: "",
+  customFontName: "",
+  musicPos: null,
 };
 
 const LOCAL_APPS_KEY = "toadui_apps_v2";
@@ -62,6 +66,16 @@ const applyBgUrlBtn = document.getElementById("apply-bg-url-btn");
 const settingBgFile = document.getElementById("setting-bg-file");
 const resetBgBtn = document.getElementById("reset-bg-btn");
 
+// Customize Mode DOM
+const customizeBtn = document.getElementById("customize-btn");
+const customizeBar = document.getElementById("customize-bar");
+const fontSelect = document.getElementById("font-select");
+const importFontInput = document.getElementById("import-font-input");
+const resetMusicPosBtn = document.getElementById("reset-music-pos-btn");
+const doneCustomizeBtn = document.getElementById("done-customize-btn");
+
+let isCustomizing = false;
+let loadedCustomFontUrl = "";
 let use24Hour = true;
 let activeBgLayer = "A";
 let currentArtworkUrl = "";
@@ -120,6 +134,59 @@ function applySettings() {
   settingBgBlur.value = settings.bgBlurPx;
   bgBlurVal.textContent = `${settings.bgBlurPx}px`;
   settingBgUrl.value = settings.customBg.startsWith("data:") ? "" : settings.customBg;
+
+  applyClockFont();
+  applyMusicPosition();
+}
+
+async function applyClockFont() {
+  // Ensure custom option exists in dropdown if a font was imported
+  let customOpt = fontSelect.querySelector('option[value="custom"]');
+  if (settings.customFontData) {
+    if (!customOpt) {
+      customOpt = document.createElement("option");
+      customOpt.value = "custom";
+      fontSelect.appendChild(customOpt);
+    }
+    customOpt.textContent = `Custom: ${settings.customFontName || "Imported"}`;
+
+    if (loadedCustomFontUrl !== settings.customFontData) {
+      try {
+        const face = new FontFace("ToadCustomFont", `url("${settings.customFontData}")`);
+        await face.load();
+        document.fonts.add(face);
+        loadedCustomFontUrl = settings.customFontData;
+      } catch (err) {
+        console.warn("Failed to load custom font:", err);
+      }
+    }
+  } else if (customOpt) {
+    customOpt.remove();
+  }
+
+  const fontMap = {
+    esperano: '"Esperano", var(--font-system)',
+    system: "var(--font-system)",
+    serif: 'Georgia, "Times New Roman", serif',
+    mono: '"SF Mono", "JetBrains Mono", Consolas, monospace',
+    custom: '"ToadCustomFont", "Esperano", var(--font-system)',
+  };
+
+  const selected = settings.clockFont in fontMap ? settings.clockFont : "esperano";
+  document.documentElement.style.setProperty("--clock-font", fontMap[selected]);
+  fontSelect.value = selected;
+}
+
+function applyMusicPosition() {
+  if (settings.musicPos && typeof settings.musicPos.x === "number" && typeof settings.musicPos.y === "number") {
+    musicPill.classList.add("is-custom-pos");
+    musicPill.style.left = `${settings.musicPos.x}%`;
+    musicPill.style.top = `${settings.musicPos.y}%`;
+  } else {
+    musicPill.classList.remove("is-custom-pos");
+    musicPill.style.left = "";
+    musicPill.style.top = "";
+  }
 }
 
 /* ---------- Clock & Date ---------- */
@@ -499,6 +566,101 @@ resetBgBtn.addEventListener("click", () => {
   saveSettings();
   applySettings();
 });
+
+/* ---------- Customize Mode & Draggable Music Pill ---------- */
+function setCustomizeMode(active) {
+  isCustomizing = active;
+  document.body.classList.toggle("is-customizing", active);
+  customizeBar.classList.toggle("hidden", !active);
+}
+
+customizeBtn.addEventListener("click", () => setCustomizeMode(!isCustomizing));
+doneCustomizeBtn.addEventListener("click", () => setCustomizeMode(false));
+
+fontSelect.addEventListener("change", () => {
+  settings.clockFont = fontSelect.value;
+  saveSettings();
+  applyClockFont();
+});
+
+importFontInput.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === "string") {
+      settings.customFontData = reader.result;
+      settings.customFontName = file.name.replace(/\.[^.]+$/, "");
+      settings.clockFont = "custom";
+      saveSettings();
+      applyClockFont();
+    }
+  };
+  reader.readAsDataURL(file);
+  importFontInput.value = "";
+});
+
+resetMusicPosBtn.addEventListener("click", () => {
+  settings.musicPos = null;
+  saveSettings();
+  applyMusicPosition();
+});
+
+// Drag music pill when Customize Mode is active
+(() => {
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let initXPct = 50;
+  let initYPct = 60;
+
+  musicPill.addEventListener("pointerdown", (e) => {
+    if (!isCustomizing || e.button !== 0) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    if (settings.musicPos) {
+      initXPct = settings.musicPos.x;
+      initYPct = settings.musicPos.y;
+    } else {
+      const rect = musicPill.getBoundingClientRect();
+      initXPct = ((rect.left + rect.width / 2) / vw) * 100;
+      initYPct = ((rect.top + rect.height / 2) / vh) * 100;
+    }
+
+    musicPill.classList.add("is-custom-pos", "is-dragging");
+    musicPill.style.left = `${initXPct}%`;
+    musicPill.style.top = `${initYPct}%`;
+    musicPill.setPointerCapture(e.pointerId);
+  });
+
+  musicPill.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const x = clamp(initXPct + ((e.clientX - startX) / vw) * 100, 8, 92);
+    const y = clamp(initYPct + ((e.clientY - startY) / vh) * 100, 8, 92);
+    settings.musicPos = { x, y };
+    musicPill.style.left = `${x}%`;
+    musicPill.style.top = `${y}%`;
+  });
+
+  const endMusicDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (musicPill.hasPointerCapture(e.pointerId)) {
+      musicPill.releasePointerCapture(e.pointerId);
+    }
+    musicPill.classList.remove("is-dragging");
+    saveSettings();
+  };
+
+  musicPill.addEventListener("pointerup", endMusicDrag);
+  musicPill.addEventListener("pointercancel", endMusicDrag);
+})();
 
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {

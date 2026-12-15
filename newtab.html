@@ -20,6 +20,7 @@
     <div class="top-actions">
       <button id="add-app-btn" class="chrome-badge chrome-btn" title="Add App Shortcut" aria-label="Add App Shortcut">+</button>
       <button id="clock-format-btn" class="chrome-badge chrome-btn" title="Toggle 12h / 24h">24H</button>
+      <button id="customize-btn" class="chrome-badge chrome-btn" title="Customize Layout & Font">Customize</button>
       <button id="settings-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
@@ -77,6 +78,31 @@
 
   <!-- Freely Draggable Desktop App Icons Layer -->
   <div id="desktop-apps" class="desktop-apps" aria-label="Desktop Apps"></div>
+
+  <!-- Dedicated Customize Mode Floating Toolbar -->
+  <div id="customize-bar" class="customize-bar apple-glass hidden" role="region" aria-label="Customize Mode">
+    <div class="customize-group">
+      <span class="customize-label">Font</span>
+      <select id="font-select" class="customize-select" aria-label="Clock Font">
+        <option value="esperano">Esperano (Default)</option>
+        <option value="system">SF Pro / System</option>
+        <option value="serif">Editorial Serif</option>
+        <option value="mono">Monospace</option>
+      </select>
+      <label class="modal-btn file-upload-btn" title="Import .ttf, .otf, .woff, or .woff2">
+        Import Font
+        <input id="import-font-input" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+      </label>
+    </div>
+
+    <div class="customize-divider"></div>
+
+    <div class="customize-group">
+      <span class="customize-hint">Drag music bar to move</span>
+      <button type="button" id="reset-music-pos-btn" class="modal-btn">Reset Music Pos</button>
+      <button type="button" id="done-customize-btn" class="modal-btn modal-btn-primary">Done</button>
+    </div>
+  </div>
 
   <!-- Add App Modal -->
   <div id="add-app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
