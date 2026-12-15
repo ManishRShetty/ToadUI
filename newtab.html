@@ -48,6 +48,15 @@
     </div>
   </header>
 
+  <!-- Compact Weather Pill -->
+  <aside id="weather-pill" class="weather-pill apple-glass" aria-label="Weather">
+    <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+    <span id="weather-temp" class="weather-temp">--°</span>
+    <span class="weather-sep">·</span>
+    <span id="weather-loc" class="weather-loc">Locating...</span>
+    <span id="weather-uv" class="weather-uv">UV --</span>
+  </aside>
+
   <!-- Main Stage: Clock + Dynamic Island Pill -->
   <main class="stage">
     <section class="hero-cluster">
@@ -308,6 +317,14 @@
             <span class="setting-desc">Show YouTube Music Dynamic Island pill</span>
           </div>
           <input id="setting-music-pill" type="checkbox" class="apple-switch" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Weather Widget</span>
+            <span class="setting-desc">Show temperature, location, and UV index</span>
+          </div>
+          <input id="setting-show-weather" type="checkbox" class="apple-switch" />
         </label>
 
         <label class="setting-row">
