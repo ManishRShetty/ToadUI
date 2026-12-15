@@ -6,12 +6,12 @@ const DEFAULT_MOODS = [
     tint: "",
     isCustom: false,
     apps: [
-      { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 74 },
-      { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 74 },
-      { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 74 },
-      { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 74 },
-      { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 74 },
-      { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 74 },
+      { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 85 },
+      { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 85 },
+      { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 85 },
+      { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 85 },
+      { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 85 },
+      { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 85 },
     ],
   },
   {
@@ -21,12 +21,12 @@ const DEFAULT_MOODS = [
     tint: "#3b82f6",
     isCustom: false,
     apps: [
-      { id: "github-c", name: "GitHub", url: "https://github.com", x: 30, y: 74 },
-      { id: "mdn", name: "MDN", url: "https://developer.mozilla.org", x: 38, y: 74 },
-      { id: "so", name: "StackOverflow", url: "https://stackoverflow.com", x: 46, y: 74 },
-      { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com", x: 54, y: 74 },
-      { id: "vercel", name: "Vercel", url: "https://vercel.com", x: 62, y: 74 },
-      { id: "localhost", name: "Localhost", url: "http://localhost:3000", x: 70, y: 74 },
+      { id: "github-c", name: "GitHub", url: "https://github.com", x: 30, y: 85 },
+      { id: "mdn", name: "MDN", url: "https://developer.mozilla.org", x: 38, y: 85 },
+      { id: "so", name: "StackOverflow", url: "https://stackoverflow.com", x: 46, y: 85 },
+      { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com", x: 54, y: 85 },
+      { id: "vercel", name: "Vercel", url: "https://vercel.com", x: 62, y: 85 },
+      { id: "localhost", name: "Localhost", url: "http://localhost:3000", x: 70, y: 85 },
     ],
   },
   {
@@ -36,12 +36,12 @@ const DEFAULT_MOODS = [
     tint: "#e11d48",
     isCustom: false,
     apps: [
-      { id: "yt-e", name: "YouTube", url: "https://www.youtube.com", x: 30, y: 74 },
-      { id: "netflix", name: "Netflix", url: "https://www.netflix.com", x: 38, y: 74 },
-      { id: "twitch", name: "Twitch", url: "https://www.twitch.tv", x: 46, y: 74 },
-      { id: "prime", name: "Prime Video", url: "https://www.primevideo.com", x: 54, y: 74 },
-      { id: "reddit-e", name: "Reddit", url: "https://www.reddit.com", x: 62, y: 74 },
-      { id: "ytm-e", name: "YT Music", url: "https://music.youtube.com", x: 70, y: 74 },
+      { id: "yt-e", name: "YouTube", url: "https://www.youtube.com", x: 30, y: 85 },
+      { id: "netflix", name: "Netflix", url: "https://www.netflix.com", x: 38, y: 85 },
+      { id: "twitch", name: "Twitch", url: "https://www.twitch.tv", x: 46, y: 85 },
+      { id: "prime", name: "Prime Video", url: "https://www.primevideo.com", x: 54, y: 85 },
+      { id: "reddit-e", name: "Reddit", url: "https://www.reddit.com", x: 62, y: 85 },
+      { id: "ytm-e", name: "YT Music", url: "https://music.youtube.com", x: 70, y: 85 },
     ],
   },
   {
@@ -51,11 +51,11 @@ const DEFAULT_MOODS = [
     tint: "#10b981",
     isCustom: false,
     apps: [
-      { id: "fotmob", name: "FotMob", url: "https://www.fotmob.com", x: 34, y: 74 },
-      { id: "espn", name: "ESPN", url: "https://www.espn.com/soccer/", x: 42, y: 74 },
-      { id: "pl", name: "Premier League", url: "https://www.premierleague.com", x: 50, y: 74 },
-      { id: "yt-f", name: "YouTube", url: "https://www.youtube.com", x: 58, y: 74 },
-      { id: "x-f", name: "X", url: "https://x.com", x: 66, y: 74 },
+      { id: "fotmob", name: "FotMob", url: "https://www.fotmob.com", x: 34, y: 85 },
+      { id: "espn", name: "ESPN", url: "https://www.espn.com/soccer/", x: 42, y: 85 },
+      { id: "pl", name: "Premier League", url: "https://www.premierleague.com", x: 50, y: 85 },
+      { id: "yt-f", name: "YouTube", url: "https://www.youtube.com", x: 58, y: 85 },
+      { id: "x-f", name: "X", url: "https://x.com", x: 66, y: 85 },
     ],
   },
   {
@@ -65,11 +65,11 @@ const DEFAULT_MOODS = [
     tint: "#8b5cf6",
     isCustom: false,
     apps: [
-      { id: "ytm-m", name: "YT Music", url: "https://music.youtube.com", x: 34, y: 74 },
-      { id: "spotify", name: "Spotify", url: "https://open.spotify.com", x: 42, y: 74 },
-      { id: "soundcloud", name: "SoundCloud", url: "https://soundcloud.com", x: 50, y: 74 },
-      { id: "genius", name: "Genius", url: "https://genius.com", x: 58, y: 74 },
-      { id: "bandcamp", name: "Bandcamp", url: "https://bandcamp.com", x: 66, y: 74 },
+      { id: "ytm-m", name: "YT Music", url: "https://music.youtube.com", x: 34, y: 85 },
+      { id: "spotify", name: "Spotify", url: "https://open.spotify.com", x: 42, y: 85 },
+      { id: "soundcloud", name: "SoundCloud", url: "https://soundcloud.com", x: 50, y: 85 },
+      { id: "genius", name: "Genius", url: "https://genius.com", x: 58, y: 85 },
+      { id: "bandcamp", name: "Bandcamp", url: "https://bandcamp.com", x: 66, y: 85 },
     ],
   },
 ];
@@ -90,7 +90,7 @@ const DEFAULT_SETTINGS = {
   clockPos: null,
 };
 
-const LOCAL_MOODS_KEY = "toadui_moods_v1";
+const LOCAL_MOODS_KEY = "toadui_moods_v2";
 const LOCAL_ACTIVE_MOOD_KEY = "toadui_active_mood_v1";
 const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
 const STORAGE_KEYS = { YTM: "ytmState" };
