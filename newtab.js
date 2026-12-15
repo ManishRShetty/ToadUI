@@ -92,6 +92,7 @@ const DEFAULT_SETTINGS = {
   showLogo: true,
   customLogo: "",
   showMusicPill: true,
+  showWeather: true,
   syncAlbumBg: true,
   visualizerMode: "off",
   musicStyle: "pill",
@@ -104,6 +105,7 @@ const DEFAULT_SETTINGS = {
   customFontName: "",
   musicPos: null,
   clockPos: null,
+  weatherPos: null,
   customizeBarPos: null,
 };
 
@@ -111,9 +113,16 @@ const LOCAL_MOODS_KEY = "toadui_moods_v3";
 const LOCAL_ACTIVE_MOOD_KEY = "toadui_active_mood_v1";
 const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
 const LOCAL_WIDGETS_KEY = "toadui_widgets_v1";
+const LOCAL_WEATHER_CACHE_KEY = "toadui_weather_cache_v1";
 const STORAGE_KEYS = { YTM: "ytmState" };
 
 // DOM Elements
+const weatherPill = document.getElementById("weather-pill");
+const weatherIconEl = document.getElementById("weather-icon");
+const weatherTempEl = document.getElementById("weather-temp");
+const weatherLocEl = document.getElementById("weather-loc");
+const weatherUvEl = document.getElementById("weather-uv");
+const settingShowWeather = document.getElementById("setting-show-weather");
 const brandLogo = document.getElementById("brand-logo");
 const customLogoImg = document.getElementById("custom-logo-img");
 const defaultLogoImg = document.getElementById("default-logo-img");
@@ -247,8 +256,9 @@ function applySettings() {
     defaultLogoImg?.classList.remove("hidden");
   }
 
-  // Music pill visibility & style
+  // Music pill & weather visibility + style
   musicPill.classList.toggle("hidden", !settings.showMusicPill);
+  weatherPill?.classList.toggle("hidden", !settings.showWeather);
   musicPill.classList.remove("style-vinyl", "style-cover", "style-card");
   if (settings.musicStyle && settings.musicStyle !== "pill") {
     musicPill.classList.add(`style-${settings.musicStyle}`);
@@ -279,6 +289,7 @@ function applySettings() {
   setting24h.checked = settings.use24Hour;
   settingShowLogo.checked = settings.showLogo;
   settingMusicPill.checked = settings.showMusicPill;
+  if (settingShowWeather) settingShowWeather.checked = settings.showWeather;
   settingAlbumBg.checked = settings.syncAlbumBg;
   const mode = settings.visualizerMode || "off";
   settingVisualizer.value = mode === "pulse" ? "off" : mode;
@@ -294,6 +305,7 @@ function applySettings() {
   applyClockFont();
   applyElementPosition(musicPill, settings.musicPos);
   applyElementPosition(clockGroup, settings.clockPos);
+  applyElementPosition(weatherPill, settings.weatherPos);
   applyElementPosition(customizeBar, settings.customizeBarPos);
   updateClock();
 }
@@ -794,6 +806,7 @@ function attachCornerResizeHandles(el, getStartValue, onResize, onEnd, sensitivi
 
 enableCustomizeDrag(musicPill, "musicPos");
 enableCustomizeDrag(clockGroup, "clockPos");
+if (weatherPill) enableCustomizeDrag(weatherPill, "weatherPos");
 
 attachCornerResizeHandles(
   clockGroup,
@@ -908,9 +921,11 @@ importFontInput.addEventListener("change", (e) => {
 resetLayoutBtn.addEventListener("click", () => {
   settings.musicPos = null;
   settings.clockPos = null;
+  settings.weatherPos = null;
   saveSettings();
   applyElementPosition(musicPill, null);
   applyElementPosition(clockGroup, null);
+  applyElementPosition(weatherPill, null);
 });
 
 /* ---------- Add App Modal (inside Customize Mode) ---------- */
@@ -1380,12 +1395,114 @@ addImageForm.addEventListener("submit", (e) => {
   addImageModal.classList.add("hidden");
 });
 
+/* ---------- Weather & UV Index ---------- */
+const WEATHER_SVG = {
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+  rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>',
+  snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 15h.01"/><path d="M8 19h.01"/><path d="M12 17h.01"/><path d="M12 21h.01"/><path d="M16 15h.01"/><path d="M16 19h.01"/></svg>',
+  storm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/></svg>',
+};
+
+function getWeatherSvg(code, isDay) {
+  if (code === 0 || code === 1) return isDay ? WEATHER_SVG.sun : WEATHER_SVG.moon;
+  if (code === 2 || code === 3 || code === 45 || code === 48) return WEATHER_SVG.cloud;
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return WEATHER_SVG.rain;
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return WEATHER_SVG.snow;
+  if (code >= 95) return WEATHER_SVG.storm;
+  return isDay ? WEATHER_SVG.sun : WEATHER_SVG.moon;
+}
+
+function renderWeatherData(data) {
+  if (!data) return;
+  weatherIconEl.innerHTML = getWeatherSvg(data.code, data.isDay);
+  weatherTempEl.textContent = `${Math.round(data.temp)}°C`;
+  weatherLocEl.textContent = data.city || "Local";
+  const uvText = typeof data.uv === "number" ? Math.round(data.uv) : "--";
+  weatherUvEl.textContent = `UV ${uvText}`;
+}
+
+async function resolveCoords() {
+  try {
+    const pos = await new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error("no_geo"));
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 6000 });
+    });
+    return { lat: pos.coords.latitude, lon: pos.coords.longitude, city: "" };
+  } catch {
+    const res = await fetch("https://ipwho.is/");
+    const ipData = await res.json();
+    if (ipData && ipData.success && typeof ipData.latitude === "number") {
+      return { lat: ipData.latitude, lon: ipData.longitude, city: ipData.city || "" };
+    }
+    throw new Error("location_unavailable");
+  }
+}
+
+async function initWeather() {
+  if (!settings.showWeather) return;
+
+  try {
+    const cachedRaw = localStorage.getItem(LOCAL_WEATHER_CACHE_KEY);
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      renderWeatherData(cached);
+      if (Date.now() - cached.ts < 15 * 60 * 1000) return;
+    }
+  } catch {
+    // Ignore cache read error
+  }
+
+  try {
+    const { lat, lon, city: ipCity } = await resolveCoords();
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&hourly=uv_index&forecast_days=1&timezone=auto`;
+    const weatherRes = await fetch(weatherUrl);
+    const weatherJson = await weatherRes.json();
+
+    let city = ipCity;
+    if (!city) {
+      try {
+        const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+        const geoJson = await geoRes.json();
+        city = geoJson.city || geoJson.locality || geoJson.principalSubdivision || "";
+      } catch {
+        city = "";
+      }
+    }
+
+    const currentHour = new Date().getHours();
+    const hourlyUv = weatherJson?.hourly?.uv_index?.[currentHour];
+    const data = {
+      temp: weatherJson.current.temperature_2m,
+      code: weatherJson.current.weather_code,
+      isDay: Boolean(weatherJson.current.is_day),
+      uv: typeof hourlyUv === "number" ? hourlyUv : null,
+      city: city || "Local",
+      ts: Date.now(),
+    };
+
+    localStorage.setItem(LOCAL_WEATHER_CACHE_KEY, JSON.stringify(data));
+    renderWeatherData(data);
+  } catch {
+    weatherLocEl.textContent = "Unavailable";
+  }
+}
+
+settingShowWeather?.addEventListener("change", () => {
+  settings.showWeather = settingShowWeather.checked;
+  saveSettings();
+  applySettings();
+  if (settings.showWeather) initWeather();
+});
+
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {
   applySettings();
   selectMood(activeMoodId);
   renderWidgets();
   startVisualizerLoop();
+  initWeather();
 
   updateClock();
   setInterval(updateClock, 1000);
