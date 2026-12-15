@@ -1013,6 +1013,17 @@ body.is-customizing .music-pill button {
   border-radius: 9999px;
   display: flex;
   align-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.customize-bar.is-custom-pos {
+  transform: translate(-50%, -50%);
+}
+
+.customize-bar.is-dragging {
+  cursor: grabbing;
+}
   gap: 12px;
   max-width: calc(100vw - 32px);
   flex-wrap: wrap;

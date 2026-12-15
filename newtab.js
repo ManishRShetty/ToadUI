@@ -104,6 +104,7 @@ const DEFAULT_SETTINGS = {
   customFontName: "",
   musicPos: null,
   clockPos: null,
+  customizeBarPos: null,
 };
 
 const LOCAL_MOODS_KEY = "toadui_moods_v3";
@@ -178,8 +179,6 @@ const customizeBtn = document.getElementById("customize-btn");
 const customizeBar = document.getElementById("customize-bar");
 const fontSelect = document.getElementById("font-select");
 const importFontInput = document.getElementById("import-font-input");
-const customizeClockSize = document.getElementById("customize-clock-size");
-const customizeMusicScale = document.getElementById("customize-music-scale");
 const musicStyleSelect = document.getElementById("music-style-select");
 const resetLayoutBtn = document.getElementById("reset-layout-btn");
 const doneCustomizeBtn = document.getElementById("done-customize-btn");
@@ -191,6 +190,7 @@ const addTextModal = document.getElementById("add-text-modal");
 const addTextForm = document.getElementById("add-text-form");
 const cancelTextBtn = document.getElementById("cancel-text-btn");
 const customTextInput = document.getElementById("custom-text-input");
+const customTextFont = document.getElementById("custom-text-font");
 const customTextSize = document.getElementById("custom-text-size");
 const customTextSizeVal = document.getElementById("custom-text-size-val");
 const customTextColor = document.getElementById("custom-text-color");
@@ -285,8 +285,6 @@ function applySettings() {
   pillVisualizerEl.classList.toggle("hidden", mode !== "bars");
   bgBlurDrift.classList.toggle("hidden", mode !== "drift");
   settingClockSize.value = settings.clockSizeVh;
-  customizeClockSize.value = settings.clockSizeVh;
-  customizeMusicScale.value = settings.musicScale ?? 1;
   musicStyleSelect.value = settings.musicStyle || "pill";
   clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
   settingBgBlur.value = settings.bgBlurPx;
@@ -296,6 +294,7 @@ function applySettings() {
   applyClockFont();
   applyElementPosition(musicPill, settings.musicPos);
   applyElementPosition(clockGroup, settings.clockPos);
+  applyElementPosition(customizeBar, settings.customizeBarPos);
   updateClock();
 }
 
@@ -749,8 +748,76 @@ function enableCustomizeDrag(el, posKey) {
   el.addEventListener("pointercancel", endDrag);
 }
 
+function attachCornerResizeHandles(el, getStartValue, onResize, onEnd, sensitivity = 1) {
+  ["nw", "ne", "sw", "se"].forEach((corner) => {
+    const handle = document.createElement("span");
+    handle.className = `resize-handle ${corner}`;
+    handle.title = "Drag corner to resize";
+    let resizing = false;
+    let startX = 0;
+    let startY = 0;
+    let startVal = 0;
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (!isCustomizing || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      resizing = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startVal = getStartValue();
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+      if (!resizing) return;
+      const sx = corner.includes("e") ? 1 : -1;
+      const sy = corner.includes("s") ? 1 : -1;
+      const delta = ((e.clientX - startX) * sx + (e.clientY - startY) * sy) * 0.5 * sensitivity;
+      onResize(startVal + delta);
+    });
+
+    const stopResize = (e) => {
+      if (!resizing) return;
+      resizing = false;
+      if (handle.hasPointerCapture(e.pointerId)) {
+        handle.releasePointerCapture(e.pointerId);
+      }
+      onEnd();
+    };
+
+    handle.addEventListener("pointerup", stopResize);
+    handle.addEventListener("pointercancel", stopResize);
+    el.appendChild(handle);
+  });
+}
+
 enableCustomizeDrag(musicPill, "musicPos");
 enableCustomizeDrag(clockGroup, "clockPos");
+
+attachCornerResizeHandles(
+  clockGroup,
+  () => settings.clockSizeVh,
+  (val) => {
+    settings.clockSizeVh = Math.round(clamp(val, 20, 65));
+    document.documentElement.style.setProperty("--clock-size", `${settings.clockSizeVh}vh`);
+    settingClockSize.value = settings.clockSizeVh;
+    clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
+  },
+  () => saveSettings(),
+  0.15
+);
+
+attachCornerResizeHandles(
+  musicPill,
+  () => settings.musicScale ?? 1,
+  (val) => {
+    settings.musicScale = Number(clamp(val, 0.65, 1.6).toFixed(2));
+    document.documentElement.style.setProperty("--music-scale", String(settings.musicScale));
+  },
+  () => saveSettings(),
+  0.005
+);
 
 function setCustomizeMode(active) {
   isCustomizing = active;
@@ -764,17 +831,50 @@ function setCustomizeMode(active) {
 customizeBtn.addEventListener("click", () => setCustomizeMode(!isCustomizing));
 doneCustomizeBtn.addEventListener("click", () => setCustomizeMode(false));
 
-customizeClockSize.addEventListener("input", () => {
-  settings.clockSizeVh = Number(customizeClockSize.value);
-  saveSettings();
-  applySettings();
-});
+// Make Customize Bar itself draggable anywhere on screen
+(() => {
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let initX = 50;
+  let initY = 8;
 
-customizeMusicScale.addEventListener("input", () => {
-  settings.musicScale = Number(customizeMusicScale.value);
-  saveSettings();
-  applySettings();
-});
+  customizeBar.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("button, select, input, label")) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    snapshotElementPos(customizeBar, "customizeBarPos");
+    initX = settings.customizeBarPos.x;
+    initY = settings.customizeBarPos.y;
+    customizeBar.classList.add("is-dragging");
+    customizeBar.setPointerCapture(e.pointerId);
+  });
+
+  customizeBar.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const x = clamp(initX + ((e.clientX - startX) / vw) * 100, 10, 90);
+    const y = clamp(initY + ((e.clientY - startY) / vh) * 100, 5, 92);
+    settings.customizeBarPos = { x, y };
+    customizeBar.style.left = `${x}%`;
+    customizeBar.style.top = `${y}%`;
+  });
+
+  const stopBarDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (customizeBar.hasPointerCapture(e.pointerId)) {
+      customizeBar.releasePointerCapture(e.pointerId);
+    }
+    customizeBar.classList.remove("is-dragging");
+    saveSettings();
+  };
+
+  customizeBar.addEventListener("pointerup", stopBarDrag);
+  customizeBar.addEventListener("pointercancel", stopBarDrag);
+})();
 
 musicStyleSelect.addEventListener("change", () => {
   settings.musicStyle = musicStyleSelect.value;
@@ -1113,13 +1213,24 @@ function renderWidgets() {
     wrap.style.left = `${widget.x}%`;
     wrap.style.top = `${widget.y}%`;
 
+    const fontMap = {
+      esperano: '"Esperano", var(--font-system)',
+      system: "var(--font-system)",
+      serif: 'Georgia, "Times New Roman", serif',
+      mono: '"SF Mono", "JetBrains Mono", Consolas, monospace',
+      custom: '"ToadCustomFont", "Esperano", var(--font-system)',
+    };
+
+    let contentEl = null;
     if (widget.type === "text") {
       const textEl = document.createElement("div");
       textEl.className = "custom-text-widget";
       textEl.textContent = widget.text || "";
+      textEl.style.fontFamily = fontMap[widget.font] || "var(--font-system)";
       textEl.style.fontSize = `${widget.fontSize || 28}px`;
       textEl.style.color = widget.color || "#ffffff";
       wrap.appendChild(textEl);
+      contentEl = textEl;
     } else if (widget.type === "image") {
       const imgEl = document.createElement("img");
       imgEl.className = "custom-image-widget";
@@ -1128,6 +1239,7 @@ function renderWidgets() {
       imgEl.draggable = false;
       imgEl.style.width = `${widget.width || 160}px`;
       wrap.appendChild(imgEl);
+      contentEl = imgEl;
     }
 
     const delBtn = document.createElement("button");
@@ -1144,12 +1256,47 @@ function renderWidgets() {
     wrap.appendChild(delBtn);
 
     attachWidgetDrag(wrap, widget);
+    if (widget.type === "image" && contentEl) {
+      attachCornerResizeHandles(
+        wrap,
+        () => widget.width || 160,
+        (val) => {
+          widget.width = Math.round(clamp(val, 40, 640));
+          contentEl.style.width = `${widget.width}px`;
+        },
+        () => saveWidgets(),
+        1.2
+      );
+    } else if (widget.type === "text" && contentEl) {
+      attachCornerResizeHandles(
+        wrap,
+        () => widget.fontSize || 28,
+        (val) => {
+          widget.fontSize = Math.round(clamp(val, 12, 120));
+          contentEl.style.fontSize = `${widget.fontSize}px`;
+        },
+        () => saveWidgets(),
+        0.35
+      );
+    }
     customWidgetsEl.appendChild(wrap);
   });
 }
 
 addTextBtn.addEventListener("click", () => {
   addTextForm.reset();
+  let customOpt = customTextFont.querySelector('option[value="custom"]');
+  if (settings.customFontData) {
+    if (!customOpt) {
+      customOpt = document.createElement("option");
+      customOpt.value = "custom";
+      customTextFont.appendChild(customOpt);
+    }
+    customOpt.textContent = `Custom: ${settings.customFontName || "Imported"}`;
+  } else if (customOpt) {
+    customOpt.remove();
+  }
+  customTextFont.value = "system";
   customTextSize.value = 28;
   customTextSizeVal.textContent = "28px";
   customTextColor.value = "#ffffff";
@@ -1174,6 +1321,7 @@ addTextForm.addEventListener("submit", (e) => {
     id: `txt-${Date.now()}`,
     type: "text",
     text,
+    font: customTextFont.value || "system",
     fontSize: Number(customTextSize.value) || 28,
     color: customTextColor.value || "#ffffff",
     x: 50,
