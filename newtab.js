@@ -99,6 +99,7 @@ const DEFAULT_SETTINGS = {
   musicScale: 1,
   clockSizeVh: 46,
   bgBlurPx: 11,
+  bgTransition: "smooth",
   customBg: "",
   clockFont: "esperano",
   customFontData: "",
@@ -179,6 +180,7 @@ const settingClockSize = document.getElementById("setting-clock-size");
 const clockSizeVal = document.getElementById("clock-size-val");
 const settingBgBlur = document.getElementById("setting-bg-blur");
 const bgBlurVal = document.getElementById("bg-blur-val");
+const settingBgTransition = document.getElementById("setting-bg-transition");
 const settingBgUrl = document.getElementById("setting-bg-url");
 const applyBgUrlBtn = document.getElementById("apply-bg-url-btn");
 const settingBgFile = document.getElementById("setting-bg-file");
@@ -268,6 +270,16 @@ function applySettings() {
   document.documentElement.style.setProperty("--clock-size", `${settings.clockSizeVh}vh`);
   document.documentElement.style.setProperty("--music-scale", String(settings.musicScale ?? 1));
   document.documentElement.style.setProperty("--bg-blur", `${settings.bgBlurPx}px`);
+
+  const transitionMap = {
+    smooth: "1s cubic-bezier(0.22, 1, 0.36, 1)",
+    slow: "3.2s cubic-bezier(0.22, 1, 0.36, 1)",
+    ultra: "6s ease-in-out",
+    instant: "0s",
+  };
+  const trKey = settings.bgTransition in transitionMap ? settings.bgTransition : "smooth";
+  document.documentElement.style.setProperty("--bg-transition", transitionMap[trKey]);
+  if (settingBgTransition) settingBgTransition.value = trKey;
 
   // Custom background
   if (settings.customBg) {
@@ -1067,6 +1079,12 @@ settingClockSize.addEventListener("input", () => {
 
 settingBgBlur.addEventListener("input", () => {
   settings.bgBlurPx = Number(settingBgBlur.value);
+  saveSettings();
+  applySettings();
+});
+
+settingBgTransition?.addEventListener("change", () => {
+  settings.bgTransition = settingBgTransition.value;
   saveSettings();
   applySettings();
 });

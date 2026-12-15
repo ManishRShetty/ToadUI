@@ -18,6 +18,7 @@
   --clock-size: 46vh;
   --music-scale: 1;
   --bg-blur: 11px;
+  --bg-transition: 1s cubic-bezier(0.22, 1, 0.36, 1);
   --beat-scale: 1.06;
   --beat-bright: 0.88;
   --beat-sat: 1.2;
@@ -96,7 +97,7 @@ body {
   filter: blur(var(--bg-blur)) saturate(1.2) brightness(0.88);
   transform: scale(1.06);
   opacity: 0;
-  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--bg-transition);
   will-change: opacity;
 }
 
