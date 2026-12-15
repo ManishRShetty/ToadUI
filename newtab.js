@@ -1,13 +1,22 @@
 const DEFAULT_APPS = [
-  { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 72 },
-  { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 72 },
-  { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 72 },
-  { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 72 },
-  { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 72 },
-  { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 72 },
+  { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 74 },
+  { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 74 },
+  { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 74 },
+  { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 74 },
+  { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 74 },
+  { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 74 },
 ];
 
+const DEFAULT_SETTINGS = {
+  showMusicPill: true,
+  syncAlbumBg: true,
+  clockSizeVh: 46,
+  bgBlurPx: 11,
+  customBg: "",
+};
+
 const LOCAL_APPS_KEY = "toadui_apps_v2";
+const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
 const STORAGE_KEYS = {
   YTM: "ytmState",
   CLOCK_24H: "toaduiClock24h",
@@ -18,6 +27,7 @@ const clockDisplay = document.getElementById("clock-display");
 const dateDisplay = document.getElementById("date-display");
 const clockFormatBtn = document.getElementById("clock-format-btn");
 
+const bgCustom = document.getElementById("bg-custom");
 const bgLayerA = document.getElementById("bg-layer-a");
 const bgLayerB = document.getElementById("bg-layer-b");
 
@@ -37,10 +47,80 @@ const cancelModalBtn = document.getElementById("cancel-modal-btn");
 const appNameInput = document.getElementById("app-name-input");
 const appUrlInput = document.getElementById("app-url-input");
 
+// Settings DOM
+const settingsBtn = document.getElementById("settings-btn");
+const settingsModal = document.getElementById("settings-modal");
+const closeSettingsBtn = document.getElementById("close-settings-btn");
+const settingMusicPill = document.getElementById("setting-music-pill");
+const settingAlbumBg = document.getElementById("setting-album-bg");
+const settingClockSize = document.getElementById("setting-clock-size");
+const clockSizeVal = document.getElementById("clock-size-val");
+const settingBgBlur = document.getElementById("setting-bg-blur");
+const bgBlurVal = document.getElementById("bg-blur-val");
+const settingBgUrl = document.getElementById("setting-bg-url");
+const applyBgUrlBtn = document.getElementById("apply-bg-url-btn");
+const settingBgFile = document.getElementById("setting-bg-file");
+const resetBgBtn = document.getElementById("reset-bg-btn");
+
 let use24Hour = true;
 let activeBgLayer = "A";
 let currentArtworkUrl = "";
+let latestMusicState = null;
 let apps = loadAppsFromLocalStorage();
+let settings = loadSettings();
+
+/* ---------- Settings Persistence & Application ---------- */
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(settings));
+  } catch (err) {
+    console.warn("Could not save settings to localStorage:", err);
+  }
+}
+
+function applySettings() {
+  // Music pill visibility
+  musicPill.classList.toggle("hidden", !settings.showMusicPill);
+
+  // Clock size & background blur CSS variables
+  document.documentElement.style.setProperty("--clock-size", `${settings.clockSizeVh}vh`);
+  document.documentElement.style.setProperty("--bg-blur", `${settings.bgBlurPx}px`);
+
+  // Custom background
+  if (settings.customBg) {
+    bgCustom.style.backgroundImage = `url("${settings.customBg}")`;
+    bgCustom.classList.add("is-visible");
+  } else {
+    bgCustom.classList.remove("is-visible");
+    bgCustom.style.backgroundImage = "";
+  }
+
+  // Album art background sync
+  if (!settings.syncAlbumBg) {
+    setBackgroundArtwork("");
+  } else if (latestMusicState?.artwork) {
+    setBackgroundArtwork(latestMusicState.artwork);
+  }
+
+  // Sync modal controls
+  settingMusicPill.checked = settings.showMusicPill;
+  settingAlbumBg.checked = settings.syncAlbumBg;
+  settingClockSize.value = settings.clockSizeVh;
+  clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
+  settingBgBlur.value = settings.bgBlurPx;
+  bgBlurVal.textContent = `${settings.bgBlurPx}px`;
+  settingBgUrl.value = settings.customBg.startsWith("data:") ? "" : settings.customBg;
+}
 
 /* ---------- Clock & Date ---------- */
 function updateClock() {
@@ -69,10 +149,11 @@ clockFormatBtn.addEventListener("click", async () => {
 
 /* ---------- Wallpaper Crossfade ---------- */
 function setBackgroundArtwork(url) {
-  if (url === currentArtworkUrl) return;
-  currentArtworkUrl = url;
+  const effectiveUrl = settings.syncAlbumBg ? url : "";
+  if (effectiveUrl === currentArtworkUrl) return;
+  currentArtworkUrl = effectiveUrl;
 
-  if (!url) {
+  if (!effectiveUrl) {
     bgLayerA.classList.remove("is-visible");
     bgLayerB.classList.remove("is-visible");
     return;
@@ -83,22 +164,24 @@ function setBackgroundArtwork(url) {
 
   const preloader = new Image();
   preloader.onload = () => {
-    if (currentArtworkUrl !== url) return;
-    incoming.style.backgroundImage = `url("${url}")`;
+    if (currentArtworkUrl !== effectiveUrl) return;
+    incoming.style.backgroundImage = `url("${effectiveUrl}")`;
     incoming.classList.add("is-visible");
     outgoing.classList.remove("is-visible");
     activeBgLayer = activeBgLayer === "A" ? "B" : "A";
   };
   preloader.onerror = () => {
-    if (currentArtworkUrl !== url) return;
+    if (currentArtworkUrl !== effectiveUrl) return;
     bgLayerA.classList.remove("is-visible");
     bgLayerB.classList.remove("is-visible");
   };
-  preloader.src = url;
+  preloader.src = effectiveUrl;
 }
 
 /* ---------- Compact Dynamic Island Pill ---------- */
 function renderMusicState(state) {
+  latestMusicState = state;
+
   if (!state || !state.hasTrack) {
     musicPill.classList.add("is-idle");
     musicTitle.textContent = "Not Playing";
@@ -161,7 +244,7 @@ function loadAppsFromLocalStorage() {
       name: app.name || "App",
       url: app.url || "https://google.com",
       x: typeof app.x === "number" ? app.x : 50,
-      y: typeof app.y === "number" ? app.y : 72,
+      y: typeof app.y === "number" ? app.y : 74,
     }));
   } catch {
     return DEFAULT_APPS.map((app) => ({ ...app }));
@@ -341,15 +424,86 @@ addAppForm.addEventListener("submit", (e) => {
     name,
     url,
     x: clamp(50 + offset - 6, 10, 90),
-    y: 82,
+    y: 84,
   });
   saveAppsToLocalStorage();
   renderApps();
   closeAddModal();
 });
 
+/* ---------- Settings Modal & Handlers ---------- */
+function openSettings() {
+  applySettings();
+  settingsModal.classList.remove("hidden");
+}
+
+function closeSettings() {
+  settingsModal.classList.add("hidden");
+}
+
+settingsBtn.addEventListener("click", openSettings);
+closeSettingsBtn.addEventListener("click", closeSettings);
+settingsModal.addEventListener("click", (e) => {
+  if (e.target === settingsModal) closeSettings();
+});
+
+settingMusicPill.addEventListener("change", () => {
+  settings.showMusicPill = settingMusicPill.checked;
+  saveSettings();
+  applySettings();
+});
+
+settingAlbumBg.addEventListener("change", () => {
+  settings.syncAlbumBg = settingAlbumBg.checked;
+  saveSettings();
+  applySettings();
+});
+
+settingClockSize.addEventListener("input", () => {
+  settings.clockSizeVh = Number(settingClockSize.value);
+  saveSettings();
+  applySettings();
+});
+
+settingBgBlur.addEventListener("input", () => {
+  settings.bgBlurPx = Number(settingBgBlur.value);
+  saveSettings();
+  applySettings();
+});
+
+applyBgUrlBtn.addEventListener("click", () => {
+  const url = settingBgUrl.value.trim();
+  if (!url) return;
+  settings.customBg = url;
+  saveSettings();
+  applySettings();
+});
+
+settingBgFile.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === "string") {
+      settings.customBg = reader.result;
+      saveSettings();
+      applySettings();
+    }
+  };
+  reader.readAsDataURL(file);
+  settingBgFile.value = "";
+});
+
+resetBgBtn.addEventListener("click", () => {
+  settings.customBg = "";
+  saveSettings();
+  applySettings();
+});
+
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {
+  applySettings();
+
   const stored = await chrome.storage.local.get([
     STORAGE_KEYS.YTM,
     STORAGE_KEYS.CLOCK_24H,

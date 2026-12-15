@@ -9,6 +9,7 @@
 <body>
   <!-- Dynamic Wallpaper Layers -->
   <div id="bg-fallback" class="bg-fallback"></div>
+  <div id="bg-custom" class="bg-custom-layer"></div>
   <div id="bg-layer-a" class="bg-art-layer"></div>
   <div id="bg-layer-b" class="bg-art-layer"></div>
   <div class="bg-vignette"></div>
@@ -19,6 +20,12 @@
     <div class="top-actions">
       <button id="add-app-btn" class="chrome-badge chrome-btn" title="Add App Shortcut" aria-label="Add App Shortcut">+</button>
       <button id="clock-format-btn" class="chrome-badge chrome-btn" title="Toggle 12h / 24h">24H</button>
+      <button id="settings-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -27,7 +34,7 @@
     <section class="hero-cluster">
       <div class="clock-group" aria-label="Date and Time">
         <div id="date-display" class="date-display">Tuesday, Dec 15</div>
-        <div id="clock-display" class="hero-clock">11:53</div>
+        <div id="clock-display" class="hero-clock">12:03</div>
       </div>
 
       <!-- Compact Dynamic Island Music Pill -->
@@ -89,6 +96,65 @@
           <button type="submit" class="modal-btn modal-btn-primary">Add</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-card apple-glass">
+      <div class="settings-header">
+        <h2 id="settings-title" class="modal-title">Settings</h2>
+        <button type="button" id="close-settings-btn" class="icon-close-btn" aria-label="Close Settings">×</button>
+      </div>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Music Player</span>
+            <span class="setting-desc">Show YouTube Music Dynamic Island pill</span>
+          </div>
+          <input id="setting-music-pill" type="checkbox" class="apple-switch" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Album Art Background</span>
+            <span class="setting-desc">Use playing track's artwork as wallpaper</span>
+          </div>
+          <input id="setting-album-bg" type="checkbox" class="apple-switch" />
+        </label>
+
+        <div class="setting-block">
+          <div class="setting-row-top">
+            <span class="setting-name">Clock Size</span>
+            <span id="clock-size-val" class="setting-value">46vh</span>
+          </div>
+          <input id="setting-clock-size" type="range" min="24" max="58" step="1" class="apple-slider" />
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-row-top">
+            <span class="setting-name">Wallpaper Blur</span>
+            <span id="bg-blur-val" class="setting-value">11px</span>
+          </div>
+          <input id="setting-bg-blur" type="range" min="0" max="24" step="1" class="apple-slider" />
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-name">Custom Background</span>
+          <div class="bg-url-row">
+            <input id="setting-bg-url" type="text" class="text-input" placeholder="Paste image URL..." />
+            <button type="button" id="apply-bg-url-btn" class="modal-btn modal-btn-primary">Set</button>
+          </div>
+          <div class="bg-file-row">
+            <label class="modal-btn file-upload-btn">
+              Upload Image
+              <input id="setting-bg-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="reset-bg-btn" class="modal-btn">Reset Default</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

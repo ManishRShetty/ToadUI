@@ -6,7 +6,7 @@
     url("fonts/Esperano.woff2") format("woff2"),
     url("fonts/Esperano.ttf") format("truetype"),
     url("fonts/Esperano.otf") format("opentype");
-  font-weight: 100 900;
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -14,6 +14,8 @@
 :root {
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Geist", "Inter", sans-serif;
   --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --clock-size: 46vh;
+  --bg-blur: 11px;
 }
 
 *,
@@ -38,6 +40,7 @@ body {
 
 /* ---------- Wallpaper & Depth ---------- */
 .bg-fallback,
+.bg-custom-layer,
 .bg-art-layer,
 .bg-vignette {
   position: fixed;
@@ -53,11 +56,25 @@ body {
     linear-gradient(160deg, #0b0f19 0%, #141a29 52%, #0e1320 100%);
 }
 
-.bg-art-layer {
+.bg-custom-layer {
   z-index: 1;
   background-size: cover;
   background-position: center;
-  filter: blur(11px) saturate(1.2) brightness(0.88);
+  filter: blur(var(--bg-blur)) saturate(1.1) brightness(0.9);
+  transform: scale(1.06);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.bg-custom-layer.is-visible {
+  opacity: 1;
+}
+
+.bg-art-layer {
+  z-index: 2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(var(--bg-blur)) saturate(1.2) brightness(0.88);
   transform: scale(1.06);
   opacity: 0;
   transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1);
@@ -69,7 +86,7 @@ body {
 }
 
 .bg-vignette {
-  z-index: 2;
+  z-index: 3;
   background: radial-gradient(
     circle at 50% 45%,
     rgba(0, 0, 0, 0.25) 0%,
@@ -138,6 +155,13 @@ body {
   transform: scale(0.95);
 }
 
+.chrome-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+}
+
 /* ---------- Stage & Hero Typography ---------- */
 .stage {
   position: relative;
@@ -176,10 +200,10 @@ body {
 
 .hero-clock {
   font-family: "Esperano", var(--font-system);
-  font-size: clamp(180px, 38vh, 420px);
-  font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  font-size: clamp(220px, var(--clock-size, 46vh), 560px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   background: linear-gradient(
     180deg,
@@ -518,6 +542,184 @@ body {
   background: rgba(255, 255, 255, 0.18);
   border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
+}
+
+/* ---------- Settings Modal ---------- */
+.settings-card {
+  width: min(390px, 92vw);
+  padding: 20px 22px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.settings-header .modal-title {
+  margin-bottom: 0;
+}
+
+.icon-close-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-close-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.setting-desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.setting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setting-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Apple Toggle Switch */
+.apple-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.apple-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-switch:checked {
+  background: #34c759;
+  border-color: rgba(52, 199, 89, 0.6);
+}
+
+.apple-switch:checked::after {
+  transform: translateX(16px);
+}
+
+/* Apple Slider */
+.apple-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+.apple-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+.bg-url-row {
+  display: flex;
+  gap: 8px;
+}
+
+.text-input {
+  flex: 1;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 12px;
+  outline: none;
+}
+
+.text-input:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.bg-file-row {
+  display: flex;
+  gap: 8px;
+}
+
+.file-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hidden {
