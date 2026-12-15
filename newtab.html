@@ -58,6 +58,8 @@
           <div id="music-artist" class="pill-artist">YouTube Music</div>
         </div>
 
+        <div id="pill-visualizer" class="pill-visualizer hidden" aria-hidden="true"></div>
+
         <div class="pill-controls">
           <button id="btn-prev" class="pill-ctrl-btn" title="Previous" aria-label="Previous track">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -222,6 +224,18 @@
           </div>
           <input id="setting-album-bg" type="checkbox" class="apple-switch" />
         </label>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Music Visualizer</span>
+            <span class="setting-desc">Animate background blur or bars to the beat</span>
+          </div>
+          <select id="setting-visualizer" class="customize-select" aria-label="Music Visualizer">
+            <option value="pulse">Blur Pulse (Default)</option>
+            <option value="bars">Spectrum Bars</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
 
         <div class="setting-block">
           <div class="setting-row-top">

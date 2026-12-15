@@ -17,6 +17,11 @@
   --clock-font: "Esperano", var(--font-system);
   --clock-size: 46vh;
   --bg-blur: 11px;
+  --beat-scale: 1.06;
+  --beat-bright: 0.88;
+  --beat-sat: 1.2;
+  --beat-blur-extra: 0px;
+  --beat-glow: 0px;
 }
 
 *,
@@ -86,11 +91,11 @@ body {
   z-index: 2;
   background-size: cover;
   background-position: center;
-  filter: blur(var(--bg-blur)) saturate(1.2) brightness(0.88);
-  transform: scale(1.06);
+  filter: blur(calc(var(--bg-blur) + var(--beat-blur-extra))) saturate(var(--beat-sat)) brightness(var(--beat-bright));
+  transform: scale(var(--beat-scale));
   opacity: 0;
   transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
+  will-change: opacity, transform, filter;
 }
 
 .bg-art-layer.is-visible {
@@ -264,7 +269,25 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 var(--beat-glow) rgba(255, 255, 255, 0.32);
   transition: transform 0.15s ease;
+}
+
+.pill-visualizer {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 20px;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.viz-bar {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.8);
+  will-change: height, opacity;
 }
 
 .pill-art-btn:hover {

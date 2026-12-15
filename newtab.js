@@ -93,6 +93,7 @@ const DEFAULT_SETTINGS = {
   customLogo: "",
   showMusicPill: true,
   syncAlbumBg: true,
+  visualizerMode: "pulse",
   clockSizeVh: 46,
   bgBlurPx: 11,
   customBg: "",
@@ -158,6 +159,8 @@ const settingLogoFile = document.getElementById("setting-logo-file");
 const resetLogoBtn = document.getElementById("reset-logo-btn");
 const settingMusicPill = document.getElementById("setting-music-pill");
 const settingAlbumBg = document.getElementById("setting-album-bg");
+const settingVisualizer = document.getElementById("setting-visualizer");
+const pillVisualizerEl = document.getElementById("pill-visualizer");
 const settingClockSize = document.getElementById("setting-clock-size");
 const clockSizeVal = document.getElementById("clock-size-val");
 const settingBgBlur = document.getElementById("setting-bg-blur");
@@ -242,6 +245,8 @@ function applySettings() {
   settingShowLogo.checked = settings.showLogo;
   settingMusicPill.checked = settings.showMusicPill;
   settingAlbumBg.checked = settings.syncAlbumBg;
+  settingVisualizer.value = settings.visualizerMode || "pulse";
+  pillVisualizerEl.classList.toggle("hidden", settings.visualizerMode !== "bars");
   settingClockSize.value = settings.clockSizeVh;
   clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
   settingBgBlur.value = settings.bgBlurPx;
@@ -846,6 +851,12 @@ settingAlbumBg.addEventListener("change", () => {
   applySettings();
 });
 
+settingVisualizer.addEventListener("change", () => {
+  settings.visualizerMode = settingVisualizer.value;
+  saveSettings();
+  applySettings();
+});
+
 settingClockSize.addEventListener("input", () => {
   settings.clockSizeVh = Number(settingClockSize.value);
   saveSettings();
@@ -887,10 +898,81 @@ resetBgBtn.addEventListener("click", () => {
   applySettings();
 });
 
+/* ---------- Music Visualizer Engine ---------- */
+const VIZ_BAR_COUNT = 8;
+const vizBars = [];
+for (let i = 0; i < VIZ_BAR_COUNT; i++) {
+  const bar = document.createElement("span");
+  bar.className = "viz-bar";
+  pillVisualizerEl.appendChild(bar);
+  vizBars.push(bar);
+}
+
+function startVisualizerLoop() {
+  let energy = 0;
+
+  function frame(nowMs) {
+    const isPlaying = Boolean(latestMusicState?.isPlaying && latestMusicState?.hasTrack);
+    const mode = settings.visualizerMode || "pulse";
+    const t = nowMs * 0.001;
+
+    let targetEnergy = 0;
+    if (isPlaying && mode !== "off") {
+      const kick = Math.pow(Math.max(0, Math.sin(t * 6.1)), 4);
+      const swell = 0.5 + 0.5 * Math.sin(t * 2.1);
+      targetEnergy = 0.28 + kick * 0.55 + swell * 0.17;
+    }
+
+    energy += (targetEnergy - energy) * 0.14;
+
+    if (mode === "off" || energy < 0.005) {
+      document.documentElement.style.setProperty("--beat-scale", "1.06");
+      document.documentElement.style.setProperty("--beat-bright", "0.88");
+      document.documentElement.style.setProperty("--beat-sat", "1.2");
+      document.documentElement.style.setProperty("--beat-blur-extra", "0px");
+      document.documentElement.style.setProperty("--beat-glow", "0px");
+    } else {
+      const scale = 1.06 + energy * 0.07;
+      const bright = 0.85 + energy * 0.18;
+      const sat = 1.18 + energy * 0.28;
+      const blurExtra = energy * 6;
+      const glow = energy * 14;
+
+      document.documentElement.style.setProperty("--beat-scale", scale.toFixed(4));
+      document.documentElement.style.setProperty("--beat-bright", bright.toFixed(3));
+      document.documentElement.style.setProperty("--beat-sat", sat.toFixed(3));
+      document.documentElement.style.setProperty("--beat-blur-extra", `${blurExtra.toFixed(1)}px`);
+      document.documentElement.style.setProperty("--beat-glow", `${glow.toFixed(1)}px`);
+    }
+
+    if (mode === "bars") {
+      for (let i = 0; i < vizBars.length; i++) {
+        if (isPlaying) {
+          const wave =
+            0.5 +
+            0.3 * Math.sin(t * 7.4 + i * 0.9) +
+            0.2 * Math.cos(t * 11.2 - i * 1.4);
+          const h = Math.max(4, Math.min(20, 4 + wave * 16));
+          vizBars[i].style.height = `${h.toFixed(1)}px`;
+          vizBars[i].style.opacity = (0.55 + wave * 0.45).toFixed(2);
+        } else {
+          vizBars[i].style.height = "4px";
+          vizBars[i].style.opacity = "0.4";
+        }
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {
   applySettings();
   selectMood(activeMoodId);
+  startVisualizerLoop();
 
   updateClock();
   setInterval(updateClock, 1000);
