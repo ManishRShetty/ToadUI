@@ -154,8 +154,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  transform: translateY(-48px);
+  gap: 16px;
+  transform: translateY(-28px);
 }
 
 .clock-group {
@@ -176,13 +176,22 @@ body {
 
 .hero-clock {
   font-family: "Esperano", var(--font-system);
-  font-size: clamp(110px, 16vw, 180px);
+  font-size: clamp(180px, 38vh, 420px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 0.92;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.42) 55%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.32);
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
 /* ---------- Dynamic Island Compact Music Pill ---------- */
