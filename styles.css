@@ -1369,6 +1369,42 @@ body.is-loading * {
   transition: none !important;
 }
 
+/* ---------- Bottom-Left Chrome Session Timer ---------- */
+.session-timer {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-inter);
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.session-timer:hover {
+  opacity: 1;
+}
+
+.session-elapsed {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.session-sep {
+  opacity: 0.45;
+}
+
+.session-quip {
+  color: rgba(255, 255, 255, 0.72);
+}
+
 .hidden {
   display: none !important;
 }

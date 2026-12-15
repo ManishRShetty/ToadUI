@@ -1656,6 +1656,47 @@ settingShowWeather?.addEventListener("change", () => {
   if (settings.showWeather) initWeather();
 });
 
+/* ---------- Chrome Session Timer ---------- */
+const sessionElapsedEl = document.getElementById("session-elapsed");
+const sessionQuipEl = document.getElementById("session-quip");
+let sessionStartTime = Date.now();
+
+function getSessionQuip(mins) {
+  if (mins < 15) return "Just getting started";
+  if (mins < 45) return "Locked in";
+  if (mins < 90) return "Still cooking";
+  if (mins < 150) return "Hydration check";
+  if (mins < 240) return "Bro, go touch some grass";
+  return "Are you living in Chrome?";
+}
+
+function updateSessionTimer() {
+  if (!sessionElapsedEl || !sessionQuipEl) return;
+  const totalMins = Math.max(0, Math.floor((Date.now() - sessionStartTime) / 60000));
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  sessionElapsedEl.textContent = hrs > 0 ? `${hrs}h ${String(mins).padStart(2, "0")}m` : `${mins}m`;
+  sessionQuipEl.textContent = getSessionQuip(totalMins);
+}
+
+async function initSessionTimer() {
+  try {
+    if (chrome.storage?.session) {
+      const data = await chrome.storage.session.get("sessionStart");
+      if (typeof data.sessionStart === "number") {
+        sessionStartTime = data.sessionStart;
+      } else {
+        sessionStartTime = Date.now();
+        await chrome.storage.session.set({ sessionStart: sessionStartTime });
+      }
+    }
+  } catch {
+    // Fallback to current tab open time
+  }
+  updateSessionTimer();
+  setInterval(updateSessionTimer, 15000);
+}
+
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {
   applySettings();
@@ -1663,6 +1704,7 @@ async function init() {
   renderWidgets();
   startVisualizerLoop();
   initWeather();
+  initSessionTimer();
 
   updateClock();
   setInterval(updateClock, 1000);

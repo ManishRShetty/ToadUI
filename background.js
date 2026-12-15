@@ -14,6 +14,21 @@ const MUSIC_URLS = [
   "https://soundcloud.com/*",
 ];
 
+async function ensureSessionStart() {
+  try {
+    const data = await chrome.storage.session.get("sessionStart");
+    if (!data.sessionStart) {
+      await chrome.storage.session.set({ sessionStart: Date.now() });
+    }
+  } catch {
+    // Ignore if session storage unavailable
+  }
+}
+
+chrome.runtime.onStartup.addListener(ensureSessionStart);
+chrome.runtime.onInstalled.addListener(ensureSessionStart);
+ensureSessionStart();
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return;
 
