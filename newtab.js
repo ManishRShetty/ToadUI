@@ -230,6 +230,9 @@ const apiUrlInput = document.getElementById("api-url-input");
 const apiTypeInput = document.getElementById("api-type-input");
 const apiPathInput = document.getElementById("api-path-input");
 const apiRefreshInput = document.getElementById("api-refresh-input");
+const apiMenuBtn = document.getElementById("api-menu-btn");
+const apiMenuDropdown = document.getElementById("api-menu-dropdown");
+const apiMenuList = document.getElementById("api-menu-list");
 
 let isCustomizing = false;
 let loadedCustomFontUrl = "";
@@ -478,6 +481,21 @@ function applyMountainAutoBlend() {
 
   // If transitioning from album art (not yet settled in mountain mode), crossfade smoothly first
   if (!mountainBlendSettled) {
+    const isInitialPaint =
+      !bgLayerA.classList.contains("is-visible") && !bgLayerB.classList.contains("is-visible");
+
+    if (isInitialPaint) {
+      // Paint immediately on tab open so there is no 4.5s fade-in delay from black
+      bgLayerA.classList.add("is-mountain", "is-visible");
+      bgLayerB.classList.add("is-mountain", "is-visible");
+      bgLayerA.style.backgroundImage = `url("${fromUrl}")`;
+      bgLayerB.style.backgroundImage = `url("${toUrl}")`;
+      bgLayerA.style.opacity = "1";
+      bgLayerB.style.opacity = clampedAlpha.toFixed(3);
+      mountainBlendSettled = true;
+      return;
+    }
+
     const targetUrl = clampedAlpha > 0.5 ? toUrl : fromUrl;
     const incoming = activeBgLayer === "A" ? bgLayerB : bgLayerA;
     const outgoing = activeBgLayer === "A" ? bgLayerA : bgLayerB;
@@ -1592,7 +1610,71 @@ function renderWidgets() {
     }
     customWidgetsEl.appendChild(wrap);
   });
+  renderApiMenu();
 }
+
+function renderApiMenu() {
+  if (!apiMenuList) return;
+  apiMenuList.innerHTML = "";
+  const apiItems = widgets
+    .map((w, idx) => ({ w, idx }))
+    .filter(({ w }) => w.type === "api");
+
+  if (apiItems.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "api-menu-empty";
+    empty.textContent = "No API widgets added yet";
+    apiMenuList.appendChild(empty);
+    return;
+  }
+
+  apiItems.forEach(({ w, idx }) => {
+    const row = document.createElement("div");
+    row.className = "api-menu-item";
+
+    const meta = document.createElement("div");
+    meta.className = "api-menu-meta";
+
+    const name = document.createElement("span");
+    name.className = "api-menu-name";
+    name.textContent = w.title || "API";
+
+    const url = document.createElement("span");
+    url.className = "api-menu-url";
+    url.textContent = w.url;
+
+    meta.appendChild(name);
+    meta.appendChild(url);
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "api-menu-remove";
+    rm.title = `Remove ${w.title || "API"}`;
+    rm.textContent = "×";
+    rm.addEventListener("click", (e) => {
+      e.stopPropagation();
+      widgets.splice(idx, 1);
+      saveWidgets();
+      renderWidgets();
+    });
+
+    row.appendChild(meta);
+    row.appendChild(rm);
+    apiMenuList.appendChild(row);
+  });
+}
+
+apiMenuBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  renderApiMenu();
+  apiMenuDropdown?.classList.toggle("hidden");
+});
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#api-menu-wrap")) {
+    apiMenuDropdown?.classList.add("hidden");
+  }
+});
 
 addTextBtn.addEventListener("click", () => {
   addTextForm.reset();
