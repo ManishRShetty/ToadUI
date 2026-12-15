@@ -1,0 +1,37 @@
+# ToadUI
+
+A minimal, macOS-inspired Chrome New Tab extension featuring glassmorphic typography, live YouTube Music integration, freely draggable desktop shortcuts, and mood-based themes.
+
+## Features
+
+- **Glassmorphic Display Clock**: Uses **Esperano** by default with a translucent gradient fill, plus a built-in font switcher and custom font import (`.ttf`, `.otf`, `.woff`, `.woff2`).
+- **Dynamic Island YouTube Music Player**: Automatically syncs with `music.youtube.com` tabs to show track metadata, album art, playback progress, and Previous / Play-Pause / Next controls.
+- **Album-Art Wallpaper Ambience**: Smoothly crossfades the New Tab background to a blurred version of the currently playing track's album art (with optional **Gaussian Drift** or **Spectrum Bars** visualizer modes in Settings).
+- **Mood Orientator**: Switch between built-in moods (**Default**, **Coding**, **Movies**, **Football**, **Music**) or create custom moods with their own icon, ambient tint, and per-mood app shortcuts.
+- **Customize Mode**: Click the pencil icon in the top-right corner to freely drag and reposition the clock, music player, and circular app icons anywhere on screen, add shortcuts, or import custom fonts.
+- **Settings**: Toggle the 24H/12H clock, show/hide or upload a custom logo, adjust clock size and wallpaper blur, or set a custom background image (URL or local upload).
+
+## Installation (Load Unpacked)
+
+1. Clone or download this repository.
+2. Open Chrome and navigate to `chrome://extensions`.
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the `ToadUI` project folder.
+5. Open a new tab (`Ctrl+T` / `Cmd+T`) to launch **ToadUI**.
+
+> **Note:** If you already had `music.youtube.com` open before loading the extension, refresh that tab once so the content script attaches.
+
+## Project Structure
+
+```text
+ToadUI/
+├── manifest.json       # Chrome Extension Manifest V3 configuration
+├── newtab.html         # New Tab page markup and modals
+├── styles.css          # Glassmorphic styling and layout
+├── newtab.js           # Clock, drag-and-drop, moods, settings, and UI sync
+├── background.js       # Service worker relaying YouTube Music state & controls
+├── content-ytm.js      # Content script reading YouTube Music player state
+├── fonts/
+│   └── Esperano.ttf    # Default display clock font
+└── icons/              # Extension icons and default brand logo (logologo.svg)
+```
