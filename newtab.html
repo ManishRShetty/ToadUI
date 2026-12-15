@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +9,7 @@
   <link rel="icon" type="image/png" href="icons/icon48.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <!-- Dynamic Wallpaper Layers -->
   <div id="bg-fallback" class="bg-fallback"></div>
@@ -20,22 +22,27 @@
 
   <!-- Minimal Top Chrome: Logo Left, Pencil + Gear Right -->
   <header class="top-bar">
-    <div id="brand-logo" class="brand-logo" aria-label="ToadUI">
+    <a id="brand-logo" class="brand-logo" href="https://toadui.manishshetty.dev" title="toadui.manishetty.dev"
+      aria-label="ToadUI Website">
       <img id="custom-logo-img" class="brand-logo-img hidden" alt="Custom Logo" />
       <img id="default-logo-img" class="brand-logo-img" src="icons/SVG/logologo.svg" alt="ToadUI" />
-    </div>
+    </a>
 
     <div class="top-actions">
-      <button id="customize-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Customize" aria-label="Customize">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button id="customize-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Customize"
+        aria-label="Customize">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
         </svg>
       </button>
       <button id="settings-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Settings" aria-label="Settings">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
       </button>
     </div>
@@ -51,7 +58,8 @@
 
       <!-- Compact Dynamic Island Music Pill -->
       <aside id="music-pill" class="music-pill apple-glass is-idle" aria-label="YouTube Music Player">
-        <button id="open-ytm-btn" class="pill-art-btn" title="Open / Focus YouTube Music" aria-label="Open YouTube Music">
+        <button id="open-ytm-btn" class="pill-art-btn" title="Open / Focus YouTube Music"
+          aria-label="Open YouTube Music">
           <img id="music-art" class="pill-art" alt="Album Art" />
           <span id="music-art-placeholder" class="pill-art-placeholder">♪</span>
         </button>
@@ -69,7 +77,8 @@
               <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
             </svg>
           </button>
-          <button id="btn-play-pause" class="pill-ctrl-btn pill-ctrl-primary" title="Play / Pause" aria-label="Play or Pause">
+          <button id="btn-play-pause" class="pill-ctrl-btn pill-ctrl-primary" title="Play / Pause"
+            aria-label="Play or Pause">
             <svg id="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
               <path d="M8 5v14l11-7z" />
             </svg>
@@ -119,7 +128,8 @@
       </label>
       <label class="customize-slider-wrap" title="Resize Music Player">
         <span class="customize-label">Player</span>
-        <input id="customize-music-scale" type="range" min="0.75" max="1.45" step="0.05" class="apple-slider mini-slider" />
+        <input id="customize-music-scale" type="range" min="0.75" max="1.45" step="0.05"
+          class="apple-slider mini-slider" />
       </label>
     </div>
 
@@ -167,7 +177,8 @@
   </div>
 
   <!-- Add Custom Mood Modal -->
-  <div id="add-mood-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mood-modal-title">
+  <div id="add-mood-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="mood-modal-title">
     <div class="modal-card apple-glass">
       <h2 id="mood-modal-title" class="modal-title">Create Custom Mood</h2>
       <form id="add-mood-form" class="modal-form">
@@ -202,7 +213,8 @@
   </div>
 
   <!-- Settings Modal -->
-  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="settings-title">
     <div class="modal-card settings-card apple-glass">
       <div class="settings-header">
         <h2 id="settings-title" class="modal-title">Settings</h2>
@@ -301,4 +313,5 @@
 
   <script src="newtab.js"></script>
 </body>
+
 </html>
