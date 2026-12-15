@@ -124,20 +124,6 @@
 
     <div class="customize-divider"></div>
 
-    <div class="customize-group">
-      <label class="customize-slider-wrap" title="Resize Clock">
-        <span class="customize-label">Clock</span>
-        <input id="customize-clock-size" type="range" min="24" max="60" step="1" class="apple-slider mini-slider" />
-      </label>
-      <label class="customize-slider-wrap" title="Resize Music Player">
-        <span class="customize-label">Player</span>
-        <input id="customize-music-scale" type="range" min="0.75" max="1.45" step="0.05"
-          class="apple-slider mini-slider" />
-      </label>
-    </div>
-
-    <div class="customize-divider"></div>
-
     <div id="music-style-group" class="customize-group">
       <span class="customize-label">Player Style</span>
       <select id="music-style-select" class="customize-select" aria-label="Music Player Design">
@@ -225,6 +211,15 @@
         <label class="field">
           <span>Text</span>
           <input id="custom-text-input" type="text" placeholder="e.g. Stay focused." maxlength="80" required />
+        </label>
+        <label class="field">
+          <span>Font</span>
+          <select id="custom-text-font" class="customize-select">
+            <option value="system">SF Pro / System</option>
+            <option value="esperano">Esperano</option>
+            <option value="serif">Editorial Serif</option>
+            <option value="mono">Monospace</option>
+          </select>
         </label>
         <label class="field">
           <span>Font Size (<span id="custom-text-size-val">28px</span>)</span>

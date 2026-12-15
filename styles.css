@@ -1209,6 +1209,41 @@ body.is-customizing .custom-widget:hover .widget-remove-btn {
   background: rgba(220, 38, 38, 0.92);
 }
 
+/* ---------- Corner Resize Handles (Customize Mode) ---------- */
+.clock-group {
+  position: relative;
+}
+
+body.is-customizing .music-pill {
+  overflow: visible;
+}
+
+.resize-handle {
+  display: none;
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(20, 20, 24, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  z-index: 25;
+  touch-action: none;
+}
+
+body.is-customizing .resize-handle {
+  display: block;
+}
+
+.resize-handle:hover {
+  transform: scale(1.2);
+}
+
+.resize-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.resize-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.resize-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.resize-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
 .hidden {
   display: none !important;
 }
