@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToadUI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Dynamic Background Layers -->
+  <div id="bg-fallback" class="bg-fallback"></div>
+  <div id="bg-layer-a" class="bg-art-layer"></div>
+  <div id="bg-layer-b" class="bg-art-layer"></div>
+  <div class="bg-scrim"></div>
+  <div class="bg-noise"></div>
+
+  <!-- Main Workspace -->
+  <main class="stage">
+    <!-- Top Bar (minimal brand + format toggle) -->
+    <header class="top-bar">
+      <div class="brand-pill glass-pill">
+        <span class="brand-dot"></span>
+        <span>ToadUI</span>
+      </div>
+      <button id="clock-format-btn" class="glass-pill action-pill" title="Toggle 12h / 24h">
+        24H
+      </button>
+    </header>
+
+    <!-- Center Hero: Tall Glassmorphic Clock + Apps Below -->
+    <section class="center-hero">
+      <div id="date-display" class="date-display">MONDAY, DEC 15</div>
+
+      <div class="clock-wrapper" aria-label="Current Time">
+        <div id="clock-display" class="tall-glass-clock">11:45</div>
+      </div>
+
+      <!-- Apps Dock Below Clock -->
+      <nav class="apps-dock glass-panel" aria-label="Quick Apps">
+        <div id="apps-list" class="apps-list"></div>
+        <div class="dock-divider"></div>
+        <button id="add-app-btn" class="app-item add-app-btn" title="Add App">
+          <div class="app-icon-box add-icon">+</div>
+          <span class="app-label">Add</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Right Side: YouTube Music Glassmorphic Widget -->
+    <aside id="music-card" class="music-card glass-panel is-idle" aria-label="YouTube Music Player">
+      <div class="music-header">
+        <div class="music-status">
+          <span class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span id="music-status-text">YOUTUBE MUSIC</span>
+        </div>
+        <button id="open-ytm-btn" class="icon-btn subtle-btn" title="Open / Focus YouTube Music">
+          ↗
+        </button>
+      </div>
+
+      <div class="music-body">
+        <div id="music-art-wrap" class="music-art-wrap">
+          <img id="music-art" class="music-art" alt="Album Art" />
+          <div id="music-art-placeholder" class="music-art-placeholder">♪</div>
+        </div>
+
+        <div class="music-meta">
+          <div id="music-title" class="music-title">Nothing Playing</div>
+          <div id="music-artist" class="music-artist">Play a track on YouTube Music</div>
+        </div>
+      </div>
+
+      <div class="music-progress-wrap">
+        <div id="music-progress-bar" class="music-progress-bar"></div>
+      </div>
+
+      <div class="music-controls">
+        <button id="btn-prev" class="ctrl-btn" title="Previous" aria-label="Previous track">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+          </svg>
+        </button>
+        <button id="btn-play-pause" class="ctrl-btn ctrl-primary" title="Play / Pause" aria-label="Play or Pause">
+          <svg id="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+        <button id="btn-next" class="ctrl-btn" title="Next" aria-label="Next track">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Add App Modal -->
+  <div id="add-app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card glass-panel">
+      <h2 id="modal-title" class="modal-title">Add App Shortcut</h2>
+      <form id="add-app-form" class="modal-form">
+        <label class="field">
+          <span>Name</span>
+          <input id="app-name-input" type="text" placeholder="e.g. Notion" maxlength="20" required />
+        </label>
+        <label class="field">
+          <span>URL</span>
+          <input id="app-url-input" type="text" placeholder="https://notion.so" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-modal-btn" class="glass-pill action-pill">Cancel</button>
+          <button type="submit" class="glass-pill action-pill primary-pill">Add App</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="newtab.js"></script>
+</body>
+</html>
