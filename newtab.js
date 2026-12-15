@@ -119,9 +119,6 @@ const iconPause = document.getElementById("icon-pause");
 
 const desktopAppsEl = document.getElementById("desktop-apps");
 const moodBarEl = document.getElementById("mood-bar");
-const moodToastEl = document.getElementById("mood-toast");
-const toastMoodsEl = document.getElementById("toast-moods");
-const dismissToastBtn = document.getElementById("dismiss-toast-btn");
 
 // Modals & Customize
 const addAppBtn = document.getElementById("add-app-btn");
@@ -447,7 +444,8 @@ function renderMoodBar() {
     btn.type = "button";
     btn.className = `mood-chip${mood.id === activeMoodId ? " is-active" : ""}${mood.isCustom ? " is-custom" : ""}`;
     btn.title = mood.name;
-    btn.innerHTML = `<span>${mood.icon}</span><span>${mood.name}</span>`;
+    btn.setAttribute("aria-label", mood.name);
+    btn.innerHTML = `<span>${mood.icon}</span>`;
 
     if (mood.isCustom) {
       const del = document.createElement("span");
@@ -471,38 +469,6 @@ function renderMoodBar() {
     moodBarEl.appendChild(btn);
   });
 }
-
-async function checkFirstLaunchMoodToast() {
-  try {
-    if (!chrome.storage?.session) return;
-    const { moodPromptShown } = await chrome.storage.session.get("moodPromptShown");
-    if (moodPromptShown) return;
-
-    toastMoodsEl.innerHTML = "";
-    moods.forEach((mood) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "toast-mood-btn";
-      btn.textContent = `${mood.icon} ${mood.name}`;
-      btn.addEventListener("click", () => {
-        selectMood(mood.id);
-        hideMoodToast();
-      });
-      toastMoodsEl.appendChild(btn);
-    });
-
-    moodToastEl.classList.remove("hidden");
-  } catch {
-    // Ignore if session storage is unavailable
-  }
-}
-
-function hideMoodToast() {
-  moodToastEl.classList.add("hidden");
-  chrome.storage?.session?.set({ moodPromptShown: true }).catch(() => {});
-}
-
-dismissToastBtn.addEventListener("click", hideMoodToast);
 
 /* ---------- Freely Draggable Desktop App Icons ---------- */
 function clamp(val, min, max) {
@@ -925,8 +891,6 @@ async function init() {
       renderMusicState(changes[STORAGE_KEYS.YTM].newValue || null);
     }
   });
-
-  checkFirstLaunchMoodToast();
 }
 
 init();
