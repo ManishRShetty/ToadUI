@@ -93,7 +93,7 @@ const DEFAULT_SETTINGS = {
   customLogo: "",
   showMusicPill: true,
   syncAlbumBg: true,
-  visualizerMode: "pulse",
+  visualizerMode: "off",
   clockSizeVh: 46,
   bgBlurPx: 11,
   customBg: "",
@@ -122,6 +122,7 @@ const bgMoodTint = document.getElementById("bg-mood-tint");
 const bgCustom = document.getElementById("bg-custom");
 const bgLayerA = document.getElementById("bg-layer-a");
 const bgLayerB = document.getElementById("bg-layer-b");
+const bgBlurDrift = document.getElementById("bg-blur-drift");
 
 const musicPill = document.getElementById("music-pill");
 const musicArt = document.getElementById("music-art");
@@ -245,8 +246,10 @@ function applySettings() {
   settingShowLogo.checked = settings.showLogo;
   settingMusicPill.checked = settings.showMusicPill;
   settingAlbumBg.checked = settings.syncAlbumBg;
-  settingVisualizer.value = settings.visualizerMode || "pulse";
-  pillVisualizerEl.classList.toggle("hidden", settings.visualizerMode !== "bars");
+  const mode = settings.visualizerMode || "off";
+  settingVisualizer.value = mode === "pulse" ? "off" : mode;
+  pillVisualizerEl.classList.toggle("hidden", mode !== "bars");
+  bgBlurDrift.classList.toggle("hidden", mode !== "drift");
   settingClockSize.value = settings.clockSizeVh;
   clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
   settingBgBlur.value = settings.bgBlurPx;
@@ -909,44 +912,26 @@ for (let i = 0; i < VIZ_BAR_COUNT; i++) {
 }
 
 function startVisualizerLoop() {
-  let energy = 0;
   const smoothBands = new Array(VIZ_BAR_COUNT).fill(0);
 
   function frame(nowMs) {
     const isPlaying = Boolean(latestMusicState?.isPlaying && latestMusicState?.hasTrack);
-    const mode = settings.visualizerMode || "pulse";
+    const mode = settings.visualizerMode || "off";
     const t = nowMs * 0.001;
 
-    let targetEnergy = 0;
-    if (isPlaying && mode !== "off") {
-      const kick = Math.pow(Math.max(0, Math.sin(t * 6.0)), 4);
-      const swell = 0.5 + 0.5 * Math.sin(t * 1.9);
-      targetEnergy = 0.25 + kick * 0.55 + swell * 0.2;
-    }
+    if (mode === "drift") {
+      // Smoothly roam localized Gaussian blur patches across different parts of the image
+      const speed = isPlaying ? 1 : 0.35;
+      const x1 = 50 + 34 * Math.sin(t * 0.42 * speed) + 10 * Math.cos(t * 0.71 * speed);
+      const y1 = 50 + 32 * Math.cos(t * 0.37 * speed) + 10 * Math.sin(t * 0.63 * speed);
+      const x2 = 50 + 36 * Math.cos(t * 0.31 * speed + 1.4) + 8 * Math.sin(t * 0.59 * speed);
+      const y2 = 50 + 30 * Math.sin(t * 0.46 * speed + 2.1) + 8 * Math.cos(t * 0.53 * speed);
 
-    energy += (targetEnergy - energy) * (targetEnergy > energy ? 0.35 : 0.12);
-
-    if (mode === "off" || energy < 0.005) {
-      document.documentElement.style.setProperty("--beat-scale", "1.06");
-      document.documentElement.style.setProperty("--beat-bright", "0.88");
-      document.documentElement.style.setProperty("--beat-sat", "1.2");
-      document.documentElement.style.setProperty("--beat-blur-extra", "0px");
-      document.documentElement.style.setProperty("--beat-glow", "0px");
-    } else {
-      const scale = 1.06 + energy * 0.07;
-      const bright = 0.85 + energy * 0.18;
-      const sat = 1.18 + energy * 0.28;
-      const blurExtra = energy * 6;
-      const glow = energy * 14;
-
-      document.documentElement.style.setProperty("--beat-scale", scale.toFixed(4));
-      document.documentElement.style.setProperty("--beat-bright", bright.toFixed(3));
-      document.documentElement.style.setProperty("--beat-sat", sat.toFixed(3));
-      document.documentElement.style.setProperty("--beat-blur-extra", `${blurExtra.toFixed(1)}px`);
-      document.documentElement.style.setProperty("--beat-glow", `${glow.toFixed(1)}px`);
-    }
-
-    if (mode === "bars") {
+      bgBlurDrift.style.setProperty("--drift-x1", `${x1.toFixed(1)}%`);
+      bgBlurDrift.style.setProperty("--drift-y1", `${y1.toFixed(1)}%`);
+      bgBlurDrift.style.setProperty("--drift-x2", `${x2.toFixed(1)}%`);
+      bgBlurDrift.style.setProperty("--drift-y2", `${y2.toFixed(1)}%`);
+    } else if (mode === "bars") {
       for (let i = 0; i < vizBars.length; i++) {
         const targetBand = isPlaying
           ? Math.max(0.1, Math.min(1, 0.45 + 0.35 * Math.sin(t * 6.8 + i * 0.95) + 0.2 * Math.cos(t * 10.4 - i * 1.3)))

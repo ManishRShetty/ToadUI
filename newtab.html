@@ -13,6 +13,7 @@
   <div id="bg-custom" class="bg-custom-layer"></div>
   <div id="bg-layer-a" class="bg-art-layer"></div>
   <div id="bg-layer-b" class="bg-art-layer"></div>
+  <div id="bg-blur-drift" class="bg-blur-drift hidden" aria-hidden="true"></div>
   <div class="bg-vignette"></div>
 
   <!-- Minimal Top Chrome: Logo Left, Pencil + Gear Right -->
@@ -231,9 +232,9 @@
             <span class="setting-desc">Animate background blur or bars to the beat</span>
           </div>
           <select id="setting-visualizer" class="customize-select" aria-label="Music Visualizer">
-            <option value="pulse">Blur Pulse (Default)</option>
+            <option value="off">Off (Default)</option>
+            <option value="drift">Gaussian Drift</option>
             <option value="bars">Spectrum Bars</option>
-            <option value="off">Off</option>
           </select>
         </div>
 

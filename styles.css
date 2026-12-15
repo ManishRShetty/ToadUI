@@ -49,6 +49,7 @@ body {
 .bg-mood-tint,
 .bg-custom-layer,
 .bg-art-layer,
+.bg-blur-drift,
 .bg-vignette {
   position: fixed;
   inset: 0;
@@ -91,19 +92,31 @@ body {
   z-index: 2;
   background-size: cover;
   background-position: center;
-  filter: blur(calc(var(--bg-blur) + var(--beat-blur-extra))) saturate(var(--beat-sat)) brightness(var(--beat-bright));
-  transform: scale(var(--beat-scale));
+  filter: blur(var(--bg-blur)) saturate(1.2) brightness(0.88);
+  transform: scale(1.06);
   opacity: 0;
   transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
+  will-change: opacity;
 }
 
 .bg-art-layer.is-visible {
   opacity: 1;
 }
 
-.bg-vignette {
+.bg-blur-drift {
   z-index: 3;
+  backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-mask-image:
+    radial-gradient(circle 36vw at var(--drift-x1, 30%) var(--drift-y1, 35%), #000 0%, transparent 72%),
+    radial-gradient(circle 32vw at var(--drift-x2, 72%) var(--drift-y2, 68%), #000 0%, transparent 72%);
+  mask-image:
+    radial-gradient(circle 36vw at var(--drift-x1, 30%) var(--drift-y1, 35%), #000 0%, transparent 72%),
+    radial-gradient(circle 32vw at var(--drift-x2, 72%) var(--drift-y2, 68%), #000 0%, transparent 72%);
+}
+
+.bg-vignette {
+  z-index: 4;
   background: radial-gradient(
     circle at 50% 45%,
     rgba(0, 0, 0, 0.25) 0%,
