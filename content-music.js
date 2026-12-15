@@ -35,12 +35,23 @@
     return url;
   }
 
-  function queryFirst(selectors) {
+  function queryDeep(selectors, root = document) {
     for (const sel of selectors) {
-      const el = document.querySelector(sel);
+      const el = root.querySelector(sel);
       if (el) return el;
     }
+    const all = root.querySelectorAll("*");
+    for (const node of all) {
+      if (node.shadowRoot) {
+        const found = queryDeep(selectors, node.shadowRoot);
+        if (found) return found;
+      }
+    }
     return null;
+  }
+
+  function queryFirst(selectors) {
+    return queryDeep(selectors, document);
   }
 
   function extractDomFallback(service) {
@@ -187,9 +198,20 @@
   function clickControl(service, action) {
     const controlMap = {
       ytm: {
-        PLAY_PAUSE: ["ytmusic-player-bar #play-pause-button", "ytmusic-player-bar .play-pause-button"],
-        NEXT: ["ytmusic-player-bar .next-button"],
-        PREV: ["ytmusic-player-bar .previous-button"],
+        PLAY_PAUSE: [
+          "ytmusic-player-bar #play-pause-button button",
+          "ytmusic-player-bar #play-pause-button",
+          "ytmusic-player-bar .play-pause-button button",
+          "ytmusic-player-bar .play-pause-button",
+        ],
+        NEXT: [
+          "ytmusic-player-bar .next-button button",
+          "ytmusic-player-bar .next-button",
+        ],
+        PREV: [
+          "ytmusic-player-bar .previous-button button",
+          "ytmusic-player-bar .previous-button",
+        ],
       },
       spotify: {
         PLAY_PAUSE: ['[data-testid="control-button-playpause"]'],
@@ -215,22 +237,25 @@
 
     const selectors = controlMap[service]?.[action] || [];
     const btn = queryFirst(selectors);
+    const media = document.querySelector("video, audio");
+    const wasPaused = media ? media.paused : null;
+
     if (btn) {
       btn.click();
-      return;
     }
 
-    if (action === "PLAY_PAUSE") {
-      const media = document.querySelector("video, audio");
-      if (media) {
-        if (media.paused) media.play().catch(() => {});
-        else media.pause();
-      }
+    if (action === "PLAY_PAUSE" && media && wasPaused !== null) {
+      setTimeout(() => {
+        if (media.paused === wasPaused) {
+          if (media.paused) media.play().catch(() => {});
+          else media.pause();
+        }
+      }, 80);
     }
   }
 
   chrome.runtime.onMessage.addListener((message) => {
-    if (!message || message.type !== "MUSIC_CONTROL") return;
+    if (!message || (message.type !== "MUSIC_CONTROL" && message.type !== "YTM_CONTROL")) return;
     const service = detectService();
     clickControl(service, message.action);
     setTimeout(() => publishState(true), 250);
