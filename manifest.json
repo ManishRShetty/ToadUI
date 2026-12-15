@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ToadUI",
   "version": "0.1.0",
-  "description": "Glassmorphic New Tab experience with tall typography, app dock, and live YouTube Music album-art ambience.",
+  "description": "Glassmorphic New Tab experience with Esperano typography, draggable desktop apps, moods, weather, and live music ambience.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
@@ -12,7 +12,18 @@
     "geolocation"
   ],
   "host_permissions": [
-    "https://music.youtube.com/*"
+    "https://music.youtube.com/*",
+    "https://open.spotify.com/*",
+    "https://music.apple.com/*",
+    "https://music.amazon.com/*",
+    "https://music.amazon.in/*",
+    "https://music.amazon.co.uk/*",
+    "https://music.amazon.de/*",
+    "https://music.amazon.co.jp/*",
+    "https://music.amazon.ca/*",
+    "https://music.amazon.fr/*",
+    "https://music.amazon.com.au/*",
+    "https://soundcloud.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -20,10 +31,21 @@
   "content_scripts": [
     {
       "matches": [
-        "https://music.youtube.com/*"
+        "https://music.youtube.com/*",
+        "https://open.spotify.com/*",
+        "https://music.apple.com/*",
+        "https://music.amazon.com/*",
+        "https://music.amazon.in/*",
+        "https://music.amazon.co.uk/*",
+        "https://music.amazon.de/*",
+        "https://music.amazon.co.jp/*",
+        "https://music.amazon.ca/*",
+        "https://music.amazon.fr/*",
+        "https://music.amazon.com.au/*",
+        "https://soundcloud.com/*"
       ],
       "js": [
-        "content-ytm.js"
+        "content-music.js"
       ],
       "run_at": "document_idle"
     }

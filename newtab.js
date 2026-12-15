@@ -416,7 +416,7 @@ function renderMusicState(state) {
     musicPill.classList.add("is-idle");
     musicPill.classList.remove("is-playing");
     musicTitle.textContent = "Not Playing";
-    musicArtist.textContent = "YouTube Music";
+    musicArtist.textContent = "Music Player";
     musicArt.classList.remove("has-src");
     musicArt.removeAttribute("src");
     musicProgressBar.style.width = "0%";
@@ -429,7 +429,7 @@ function renderMusicState(state) {
   musicPill.classList.remove("is-idle");
   musicPill.classList.toggle("is-playing", Boolean(state.isPlaying));
   musicTitle.textContent = state.title || "Unknown Track";
-  musicArtist.textContent = state.artist || "YouTube Music";
+  musicArtist.textContent = state.artist || state.service || "Music";
 
   if (state.artwork) {
     musicArt.src = state.artwork;
