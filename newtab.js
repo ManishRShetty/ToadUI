@@ -631,8 +631,21 @@ function renderApps() {
 }
 
 /* ---------- Customize Mode: Drag Clock & Music Pill ---------- */
+function snapshotElementPos(el, posKey) {
+  if (settings[posKey]) return;
+  const vw = window.innerWidth || 1;
+  const vh = window.innerHeight || 1;
+  const rect = el.getBoundingClientRect();
+  settings[posKey] = {
+    x: ((rect.left + rect.width / 2) / vw) * 100,
+    y: ((rect.top + rect.height / 2) / vh) * 100,
+  };
+  applyElementPosition(el, settings[posKey]);
+}
+
 function enableCustomizeDrag(el, posKey) {
-  let dragging = false;
+  let isPointerDown = false;
+  let hasDragged = false;
   let startX = 0;
   let startY = 0;
   let initXPct = 50;
@@ -640,46 +653,54 @@ function enableCustomizeDrag(el, posKey) {
 
   el.addEventListener("pointerdown", (e) => {
     if (!isCustomizing || e.button !== 0) return;
-    dragging = true;
+    isPointerDown = true;
+    hasDragged = false;
     startX = e.clientX;
     startY = e.clientY;
-
-    const vw = window.innerWidth || 1;
-    const vh = window.innerHeight || 1;
-    if (settings[posKey]) {
-      initXPct = settings[posKey].x;
-      initYPct = settings[posKey].y;
-    } else {
-      const rect = el.getBoundingClientRect();
-      initXPct = ((rect.left + rect.width / 2) / vw) * 100;
-      initYPct = ((rect.top + rect.height / 2) / vh) * 100;
-    }
-
-    el.classList.add("is-custom-pos", "is-dragging");
-    el.style.left = `${initXPct}%`;
-    el.style.top = `${initYPct}%`;
     el.setPointerCapture(e.pointerId);
   });
 
   el.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
+    if (!isPointerDown) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!hasDragged) {
+      if (Math.hypot(dx, dy) <= 4) return;
+      hasDragged = true;
+
+      // Freeze sibling in place before this element leaves flex flow
+      if (el === clockGroup && !settings.musicPos) {
+        snapshotElementPos(musicPill, "musicPos");
+      } else if (el === musicPill && !settings.clockPos) {
+        snapshotElementPos(clockGroup, "clockPos");
+      }
+
+      snapshotElementPos(el, posKey);
+      initXPct = settings[posKey].x;
+      initYPct = settings[posKey].y;
+      el.classList.add("is-custom-pos", "is-dragging");
+    }
+
     const vw = window.innerWidth || 1;
     const vh = window.innerHeight || 1;
-    const x = clamp(initXPct + ((e.clientX - startX) / vw) * 100, 6, 94);
-    const y = clamp(initYPct + ((e.clientY - startY) / vh) * 100, 8, 90);
+    const x = clamp(initXPct + (dx / vw) * 100, 6, 94);
+    const y = clamp(initYPct + (dy / vh) * 100, 8, 90);
     settings[posKey] = { x, y };
     el.style.left = `${x}%`;
     el.style.top = `${y}%`;
   });
 
   const endDrag = (e) => {
-    if (!dragging) return;
-    dragging = false;
+    if (!isPointerDown) return;
+    isPointerDown = false;
     if (el.hasPointerCapture(e.pointerId)) {
       el.releasePointerCapture(e.pointerId);
     }
     el.classList.remove("is-dragging");
-    saveSettings();
+    if (hasDragged) {
+      saveSettings();
+    }
   };
 
   el.addEventListener("pointerup", endDrag);
