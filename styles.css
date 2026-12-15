@@ -1072,6 +1072,17 @@ body.is-customizing .music-pill button {
   background: rgba(255, 255, 255, 0.14);
 }
 
+#done-customize-btn {
+  background: #0a84ff;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+#done-customize-btn:hover {
+  background: #2b95ff;
+}
+
 /* ---------- Bottom-Right Quick Mood Switcher ---------- */
 .mood-bar {
   position: fixed;
