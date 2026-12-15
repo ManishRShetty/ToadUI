@@ -301,7 +301,7 @@ function applySettings() {
   mountainTimeRow?.classList.toggle("hidden", modeVal === "album");
   if (settingMountainTime) settingMountainTime.value = settings.mountainTime || "auto";
 
-  setBackgroundArtwork(latestMusicState?.isPlaying ? (latestMusicState?.artwork || "") : "");
+  setBackgroundArtwork(latestMusicState?.artwork || "");
 
   // Sync settings modal inputs
   setting24h.checked = settings.use24Hour;
@@ -402,11 +402,11 @@ function updateClock() {
 function shouldShowMountain() {
   if (settings.wallpaperMode === "mountain") return true;
   if (settings.wallpaperMode === "album") return false;
-  // Auto mode: show mountain unless music is actively playing with artwork (or user set a custom static bg)
-  const musicPlayingWithArt = Boolean(
-    settings.syncAlbumBg && latestMusicState?.isPlaying && latestMusicState?.hasTrack && latestMusicState?.artwork
+  // Auto mode: show mountain unless a music tab has an active/paused track with artwork (or user set a custom static bg)
+  const musicHasArt = Boolean(
+    settings.syncAlbumBg && latestMusicState?.hasTrack && latestMusicState?.artwork
   );
-  if (musicPlayingWithArt) return false;
+  if (musicHasArt) return false;
   if (settings.customBg) return false;
   return true;
 }
@@ -454,6 +454,7 @@ function getMountainBlendState() {
 }
 
 let lastAutoBlendKey = "";
+let mountainBlendSettled = false;
 
 function applyMountainAutoBlend() {
   const { from, to, alpha } = getMountainBlendState();
@@ -464,6 +465,27 @@ function applyMountainAutoBlend() {
   if (key === lastAutoBlendKey) return;
   lastAutoBlendKey = key;
   currentArtworkUrl = key;
+
+  // If transitioning from album art (not yet settled in mountain mode), crossfade smoothly first
+  if (!mountainBlendSettled) {
+    const targetUrl = clampedAlpha > 0.5 ? toUrl : fromUrl;
+    const incoming = activeBgLayer === "A" ? bgLayerB : bgLayerA;
+    const outgoing = activeBgLayer === "A" ? bgLayerA : bgLayerB;
+
+    const preloader = new Image();
+    preloader.onload = () => {
+      if (!shouldShowMountain() || settings.mountainTime !== "auto") return;
+      incoming.style.opacity = "";
+      outgoing.style.opacity = "";
+      incoming.classList.add("is-mountain", "is-visible");
+      incoming.style.backgroundImage = `url("${targetUrl}")`;
+      outgoing.classList.remove("is-visible");
+      activeBgLayer = activeBgLayer === "A" ? "B" : "A";
+      mountainBlendSettled = true;
+    };
+    preloader.src = targetUrl;
+    return;
+  }
 
   bgLayerA.classList.add("is-mountain", "is-visible");
   bgLayerB.classList.add("is-mountain", "is-visible");
@@ -494,6 +516,7 @@ function setBackgroundArtwork(url) {
   }
 
   lastAutoBlendKey = "";
+  mountainBlendSettled = false;
   bgLayerA.style.opacity = "";
   bgLayerB.style.opacity = "";
 
