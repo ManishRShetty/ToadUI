@@ -221,6 +221,16 @@ const customImageFileLabel = document.getElementById("custom-image-file-label");
 const customImageSize = document.getElementById("custom-image-size");
 const customImageSizeVal = document.getElementById("custom-image-size-val");
 
+const addApiBtn = document.getElementById("add-api-btn");
+const addApiModal = document.getElementById("add-api-modal");
+const addApiForm = document.getElementById("add-api-form");
+const cancelApiBtn = document.getElementById("cancel-api-btn");
+const apiTitleInput = document.getElementById("api-title-input");
+const apiUrlInput = document.getElementById("api-url-input");
+const apiTypeInput = document.getElementById("api-type-input");
+const apiPathInput = document.getElementById("api-path-input");
+const apiRefreshInput = document.getElementById("api-refresh-input");
+
 let isCustomizing = false;
 let loadedCustomFontUrl = "";
 let activeBgLayer = "A";
@@ -1380,7 +1390,73 @@ function attachWidgetDrag(el, widget) {
   el.addEventListener("pointercancel", endDrag);
 }
 
+function extractJsonPath(obj, path) {
+  if (!path) return obj;
+  return path.split(".").reduce((acc, part) => (acc != null ? acc[part] : undefined), obj);
+}
+
+async function loadApiWidgetData(widget, bodyEl, forceBust = false) {
+  try {
+    if (widget.responseType === "image" && !widget.jsonPath) {
+      const img = document.createElement("img");
+      img.className = "api-widget-img";
+      img.alt = widget.title || "";
+      img.draggable = false;
+      const sep = widget.url.includes("?") ? "&" : "?";
+      img.src = forceBust ? `${widget.url}${sep}_t=${Date.now()}` : widget.url;
+      bodyEl.innerHTML = "";
+      bodyEl.appendChild(img);
+      return;
+    }
+
+    const res = await fetch(widget.url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rawText = await res.text();
+    let value = rawText;
+
+    try {
+      const json = JSON.parse(rawText);
+      const extracted = extractJsonPath(json, widget.jsonPath);
+      value = extracted !== undefined ? extracted : json;
+      if (typeof value === "object" && value !== null) {
+        value = JSON.stringify(value);
+      }
+    } catch {
+      // Non-JSON text response
+    }
+
+    if (widget.responseType === "image") {
+      const img = document.createElement("img");
+      img.className = "api-widget-img";
+      img.src = String(value);
+      img.alt = widget.title || "";
+      img.draggable = false;
+      bodyEl.innerHTML = "";
+      bodyEl.appendChild(img);
+    } else {
+      const textDiv = document.createElement("div");
+      textDiv.className = "api-widget-text";
+      textDiv.textContent = String(value ?? "");
+      bodyEl.innerHTML = "";
+      bodyEl.appendChild(textDiv);
+      widget.lastValue = String(value ?? "");
+      saveWidgets();
+    }
+  } catch (err) {
+    const errDiv = document.createElement("div");
+    errDiv.className = "api-widget-text";
+    errDiv.style.opacity = "0.6";
+    errDiv.textContent = err?.message || "Fetch error";
+    bodyEl.innerHTML = "";
+    bodyEl.appendChild(errDiv);
+  }
+}
+
+let apiIntervals = [];
+
 function renderWidgets() {
+  apiIntervals.forEach((id) => clearInterval(id));
+  apiIntervals = [];
   customWidgetsEl.innerHTML = "";
   widgets.forEach((widget, idx) => {
     const wrap = document.createElement("div");
@@ -1415,6 +1491,55 @@ function renderWidgets() {
       imgEl.style.width = `${widget.width || 160}px`;
       wrap.appendChild(imgEl);
       contentEl = imgEl;
+    } else if (widget.type === "api") {
+      const card = document.createElement("div");
+      card.className = "custom-api-widget apple-glass";
+      card.style.width = `${widget.width || 220}px`;
+
+      const header = document.createElement("div");
+      header.className = "api-widget-header";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "api-widget-title";
+      titleSpan.textContent = widget.title || "API";
+
+      const refreshBtn = document.createElement("button");
+      refreshBtn.type = "button";
+      refreshBtn.className = "api-widget-refresh";
+      refreshBtn.title = "Refresh";
+      refreshBtn.textContent = "↻";
+
+      header.appendChild(titleSpan);
+      header.appendChild(refreshBtn);
+
+      const bodyEl = document.createElement("div");
+      if (widget.responseType !== "image" && widget.lastValue) {
+        const cachedText = document.createElement("div");
+        cachedText.className = "api-widget-text";
+        cachedText.textContent = widget.lastValue;
+        bodyEl.appendChild(cachedText);
+      } else {
+        const loadingText = document.createElement("div");
+        loadingText.className = "api-widget-text";
+        loadingText.style.opacity = "0.55";
+        loadingText.textContent = "Loading...";
+        bodyEl.appendChild(loadingText);
+      }
+
+      refreshBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        loadApiWidgetData(widget, bodyEl, true);
+      });
+
+      card.appendChild(header);
+      card.appendChild(bodyEl);
+      wrap.appendChild(card);
+      contentEl = card;
+
+      loadApiWidgetData(widget, bodyEl, false);
+      if (widget.refreshSec > 0) {
+        apiIntervals.push(setInterval(() => loadApiWidgetData(widget, bodyEl, true), widget.refreshSec * 1000));
+      }
     }
 
     const delBtn = document.createElement("button");
@@ -1452,6 +1577,17 @@ function renderWidgets() {
         },
         () => saveWidgets(),
         0.35
+      );
+    } else if (widget.type === "api" && contentEl) {
+      attachCornerResizeHandles(
+        wrap,
+        () => widget.width || 220,
+        (val) => {
+          widget.width = Math.round(clamp(val, 150, 480));
+          contentEl.style.width = `${widget.width}px`;
+        },
+        () => saveWidgets(),
+        1.2
       );
     }
     customWidgetsEl.appendChild(wrap);
@@ -1553,6 +1689,42 @@ addImageForm.addEventListener("submit", (e) => {
   saveWidgets();
   renderWidgets();
   addImageModal.classList.add("hidden");
+});
+
+/* ---------- Add Custom API Widget (Beta) ---------- */
+addApiBtn?.addEventListener("click", () => {
+  addApiForm.reset();
+  apiTypeInput.value = "text";
+  apiRefreshInput.value = "300";
+  addApiModal.classList.remove("hidden");
+  apiTitleInput.focus();
+});
+
+cancelApiBtn?.addEventListener("click", () => addApiModal.classList.add("hidden"));
+addApiModal?.addEventListener("click", (e) => {
+  if (e.target === addApiModal) addApiModal.classList.add("hidden");
+});
+
+addApiForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const url = apiUrlInput.value.trim();
+  if (!url) return;
+
+  widgets.push({
+    id: `api-${Date.now()}`,
+    type: "api",
+    title: apiTitleInput.value.trim() || "API",
+    url,
+    responseType: apiTypeInput.value || "text",
+    jsonPath: apiPathInput.value.trim(),
+    refreshSec: Number(apiRefreshInput.value) || 0,
+    width: 220,
+    x: 80,
+    y: 35,
+  });
+  saveWidgets();
+  renderWidgets();
+  addApiModal.classList.add("hidden");
 });
 
 /* ---------- Weather & UV Index ---------- */

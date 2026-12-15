@@ -157,6 +157,7 @@
       <button type="button" id="add-app-btn" class="modal-btn">+ Add App</button>
       <button type="button" id="add-text-btn" class="modal-btn">+ Add Text</button>
       <button type="button" id="add-image-btn" class="modal-btn">+ Add Image</button>
+      <button type="button" id="add-api-btn" class="modal-btn">+ API Widget (Beta)</button>
       <button type="button" id="add-mood-btn" class="modal-btn">+ New Mood</button>
       <button type="button" id="reset-layout-btn" class="modal-btn">Reset Layout</button>
       <button type="button" id="done-customize-btn" class="modal-btn modal-btn-primary">Done</button>
@@ -277,6 +278,47 @@
         <div class="modal-actions">
           <button type="button" id="cancel-image-btn" class="modal-btn">Cancel</button>
           <button type="submit" class="modal-btn modal-btn-primary">Add Image</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Custom API Widget Modal (Beta) -->
+  <div id="add-api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="modal-card apple-glass">
+      <h2 id="api-modal-title" class="modal-title">Custom API Widget (Beta)</h2>
+      <form id="add-api-form" class="modal-form">
+        <label class="field">
+          <span>Title (optional)</span>
+          <input id="api-title-input" type="text" placeholder="e.g. BTC Price" maxlength="28" />
+        </label>
+        <label class="field">
+          <span>API Endpoint URL</span>
+          <input id="api-url-input" type="url" placeholder="https://api.adviceslip.com/advice" required />
+        </label>
+        <label class="field">
+          <span>Response Type</span>
+          <select id="api-type-input" class="customize-select">
+            <option value="text">Text / JSON</option>
+            <option value="image">Image (URL or JSON field)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>JSON Path (optional, e.g. slip.advice)</span>
+          <input id="api-path-input" type="text" placeholder="Leave blank for raw text or direct image URL" />
+        </label>
+        <label class="field">
+          <span>Refresh Interval</span>
+          <select id="api-refresh-input" class="customize-select">
+            <option value="60">Every 1 min</option>
+            <option value="300" selected>Every 5 min</option>
+            <option value="900">Every 15 min</option>
+            <option value="0">On Tab Open</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-api-btn" class="modal-btn">Cancel</button>
+          <button type="submit" class="modal-btn modal-btn-primary">Add Widget</button>
         </div>
       </form>
     </div>
