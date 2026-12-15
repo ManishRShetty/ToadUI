@@ -1670,6 +1670,17 @@ async function init() {
   const stored = await chrome.storage.local.get([STORAGE_KEYS.YTM]);
   renderMusicState(stored[STORAGE_KEYS.YTM] || null);
 
+  await Promise.race([
+    document.fonts.ready,
+    new Promise((resolve) => setTimeout(resolve, 150)),
+  ]);
+
+  // Flush layout before re-enabling transitions so nothing jumps on first paint
+  void document.body.offsetHeight;
+  requestAnimationFrame(() => {
+    document.body.classList.remove("is-loading");
+  });
+
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (changes[STORAGE_KEYS.YTM]) {
