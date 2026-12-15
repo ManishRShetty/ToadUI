@@ -620,12 +620,14 @@ body {
   align-items: center;
   justify-content: center;
   opacity: 0;
+  pointer-events: none;
   cursor: pointer;
   transition: opacity 0.15s ease, background 0.15s ease;
 }
 
-.desktop-app:hover .app-remove-btn {
+body.is-customizing .desktop-app:hover .app-remove-btn {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .desktop-app.is-dragging .app-remove-btn {
