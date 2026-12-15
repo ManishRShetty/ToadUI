@@ -9,18 +9,26 @@
 <body>
   <!-- Dynamic Wallpaper Layers -->
   <div id="bg-fallback" class="bg-fallback"></div>
+  <div id="bg-mood-tint" class="bg-mood-tint"></div>
   <div id="bg-custom" class="bg-custom-layer"></div>
   <div id="bg-layer-a" class="bg-art-layer"></div>
   <div id="bg-layer-b" class="bg-art-layer"></div>
   <div class="bg-vignette"></div>
 
-  <!-- Minimal Top Chrome -->
+  <!-- Minimal Top Chrome: Logo Left, Pencil + Gear Right -->
   <header class="top-bar">
-    <div class="chrome-badge" aria-label="ToadUI">ToadUI</div>
+    <div id="brand-logo" class="brand-logo" aria-label="ToadUI">
+      <img id="custom-logo-img" class="custom-logo-img hidden" alt="Logo" />
+      <span id="default-logo-text" class="chrome-badge">ToadUI</span>
+    </div>
+
     <div class="top-actions">
-      <button id="add-app-btn" class="chrome-badge chrome-btn" title="Add App Shortcut" aria-label="Add App Shortcut">+</button>
-      <button id="clock-format-btn" class="chrome-badge chrome-btn" title="Toggle 12h / 24h">24H</button>
-      <button id="customize-btn" class="chrome-badge chrome-btn" title="Customize Layout & Font">Customize</button>
+      <button id="customize-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Customize" aria-label="Customize">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      </button>
       <button id="settings-btn" class="chrome-badge chrome-btn chrome-icon-btn" title="Settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
@@ -33,9 +41,9 @@
   <!-- Main Stage: Clock + Dynamic Island Pill -->
   <main class="stage">
     <section class="hero-cluster">
-      <div class="clock-group" aria-label="Date and Time">
+      <div id="clock-group" class="clock-group" aria-label="Date and Time">
         <div id="date-display" class="date-display">Tuesday, Dec 15</div>
-        <div id="clock-display" class="hero-clock">12:03</div>
+        <div id="clock-display" class="hero-clock">12:13</div>
       </div>
 
       <!-- Compact Dynamic Island Music Pill -->
@@ -79,10 +87,21 @@
   <!-- Freely Draggable Desktop App Icons Layer -->
   <div id="desktop-apps" class="desktop-apps" aria-label="Desktop Apps"></div>
 
+  <!-- Bottom Quick Mood Switcher -->
+  <nav id="mood-bar" class="mood-bar apple-glass" aria-label="Mood Switcher"></nav>
+
+  <!-- First-Launch Mood Toast -->
+  <div id="mood-toast" class="mood-toast apple-glass hidden" role="status">
+    <div class="toast-header">
+      <span class="toast-title">What's your mood today?</span>
+      <button type="button" id="dismiss-toast-btn" class="icon-close-btn" aria-label="Dismiss">×</button>
+    </div>
+    <div id="toast-moods" class="toast-moods"></div>
+  </div>
+
   <!-- Dedicated Customize Mode Floating Toolbar -->
   <div id="customize-bar" class="customize-bar apple-glass hidden" role="region" aria-label="Customize Mode">
     <div class="customize-group">
-      <span class="customize-label">Font</span>
       <select id="font-select" class="customize-select" aria-label="Clock Font">
         <option value="esperano">Esperano (Default)</option>
         <option value="system">SF Pro / System</option>
@@ -98,8 +117,9 @@
     <div class="customize-divider"></div>
 
     <div class="customize-group">
-      <span class="customize-hint">Drag music bar to move</span>
-      <button type="button" id="reset-music-pos-btn" class="modal-btn">Reset Music Pos</button>
+      <button type="button" id="add-app-btn" class="modal-btn">+ Add App</button>
+      <button type="button" id="add-mood-btn" class="modal-btn">+ New Mood</button>
+      <button type="button" id="reset-layout-btn" class="modal-btn">Reset Layout</button>
       <button type="button" id="done-customize-btn" class="modal-btn modal-btn-primary">Done</button>
     </div>
   </div>
@@ -125,6 +145,31 @@
     </div>
   </div>
 
+  <!-- Add Custom Mood Modal -->
+  <div id="add-mood-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mood-modal-title">
+    <div class="modal-card apple-glass">
+      <h2 id="mood-modal-title" class="modal-title">Create Custom Mood</h2>
+      <form id="add-mood-form" class="modal-form">
+        <label class="field">
+          <span>Mood Name</span>
+          <input id="mood-name-input" type="text" placeholder="e.g. Late Night Study" maxlength="18" required />
+        </label>
+        <label class="field">
+          <span>Icon (Emoji)</span>
+          <input id="mood-icon-input" type="text" placeholder="✨" maxlength="4" value="✨" required />
+        </label>
+        <label class="field">
+          <span>Theme Tint Color</span>
+          <input id="mood-color-input" type="color" value="#3b82f6" class="color-picker-input" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-mood-btn" class="modal-btn">Cancel</button>
+          <button type="submit" class="modal-btn modal-btn-primary">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-card settings-card apple-glass">
@@ -134,6 +179,33 @@
       </div>
 
       <div class="settings-list">
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">24-Hour Clock</span>
+            <span class="setting-desc">Switch between 24H and 12H format</span>
+          </div>
+          <input id="setting-24h" type="checkbox" class="apple-switch" />
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Show Logo</span>
+            <span class="setting-desc">Display top-left brand logo</span>
+          </div>
+          <input id="setting-show-logo" type="checkbox" class="apple-switch" />
+        </label>
+
+        <div class="setting-block">
+          <span class="setting-name">Custom Logo</span>
+          <div class="bg-file-row">
+            <label class="modal-btn file-upload-btn">
+              Upload Logo
+              <input id="setting-logo-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="reset-logo-btn" class="modal-btn">Reset Logo</button>
+          </div>
+        </div>
+
         <label class="setting-row">
           <div class="setting-info">
             <span class="setting-name">Music Player</span>

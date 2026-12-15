@@ -1,13 +1,83 @@
-const DEFAULT_APPS = [
-  { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 74 },
-  { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 74 },
-  { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 74 },
-  { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 74 },
-  { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 74 },
-  { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 74 },
+const DEFAULT_MOODS = [
+  {
+    id: "default",
+    name: "Default",
+    icon: "🌊",
+    tint: "",
+    isCustom: false,
+    apps: [
+      { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 74 },
+      { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 74 },
+      { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 74 },
+      { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 74 },
+      { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 74 },
+      { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 74 },
+    ],
+  },
+  {
+    id: "coding",
+    name: "Coding",
+    icon: "💻",
+    tint: "#3b82f6",
+    isCustom: false,
+    apps: [
+      { id: "github-c", name: "GitHub", url: "https://github.com", x: 30, y: 74 },
+      { id: "mdn", name: "MDN", url: "https://developer.mozilla.org", x: 38, y: 74 },
+      { id: "so", name: "StackOverflow", url: "https://stackoverflow.com", x: 46, y: 74 },
+      { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com", x: 54, y: 74 },
+      { id: "vercel", name: "Vercel", url: "https://vercel.com", x: 62, y: 74 },
+      { id: "localhost", name: "Localhost", url: "http://localhost:3000", x: 70, y: 74 },
+    ],
+  },
+  {
+    id: "entertainment",
+    name: "Movies",
+    icon: "🎬",
+    tint: "#e11d48",
+    isCustom: false,
+    apps: [
+      { id: "yt-e", name: "YouTube", url: "https://www.youtube.com", x: 30, y: 74 },
+      { id: "netflix", name: "Netflix", url: "https://www.netflix.com", x: 38, y: 74 },
+      { id: "twitch", name: "Twitch", url: "https://www.twitch.tv", x: 46, y: 74 },
+      { id: "prime", name: "Prime Video", url: "https://www.primevideo.com", x: 54, y: 74 },
+      { id: "reddit-e", name: "Reddit", url: "https://www.reddit.com", x: 62, y: 74 },
+      { id: "ytm-e", name: "YT Music", url: "https://music.youtube.com", x: 70, y: 74 },
+    ],
+  },
+  {
+    id: "football",
+    name: "Football",
+    icon: "⚽",
+    tint: "#10b981",
+    isCustom: false,
+    apps: [
+      { id: "fotmob", name: "FotMob", url: "https://www.fotmob.com", x: 34, y: 74 },
+      { id: "espn", name: "ESPN", url: "https://www.espn.com/soccer/", x: 42, y: 74 },
+      { id: "pl", name: "Premier League", url: "https://www.premierleague.com", x: 50, y: 74 },
+      { id: "yt-f", name: "YouTube", url: "https://www.youtube.com", x: 58, y: 74 },
+      { id: "x-f", name: "X", url: "https://x.com", x: 66, y: 74 },
+    ],
+  },
+  {
+    id: "music",
+    name: "Music",
+    icon: "🎧",
+    tint: "#8b5cf6",
+    isCustom: false,
+    apps: [
+      { id: "ytm-m", name: "YT Music", url: "https://music.youtube.com", x: 34, y: 74 },
+      { id: "spotify", name: "Spotify", url: "https://open.spotify.com", x: 42, y: 74 },
+      { id: "soundcloud", name: "SoundCloud", url: "https://soundcloud.com", x: 50, y: 74 },
+      { id: "genius", name: "Genius", url: "https://genius.com", x: 58, y: 74 },
+      { id: "bandcamp", name: "Bandcamp", url: "https://bandcamp.com", x: 66, y: 74 },
+    ],
+  },
 ];
 
 const DEFAULT_SETTINGS = {
+  use24Hour: true,
+  showLogo: true,
+  customLogo: "",
   showMusicPill: true,
   syncAlbumBg: true,
   clockSizeVh: 46,
@@ -17,20 +87,24 @@ const DEFAULT_SETTINGS = {
   customFontData: "",
   customFontName: "",
   musicPos: null,
+  clockPos: null,
 };
 
-const LOCAL_APPS_KEY = "toadui_apps_v2";
+const LOCAL_MOODS_KEY = "toadui_moods_v1";
+const LOCAL_ACTIVE_MOOD_KEY = "toadui_active_mood_v1";
 const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
-const STORAGE_KEYS = {
-  YTM: "ytmState",
-  CLOCK_24H: "toaduiClock24h",
-};
+const STORAGE_KEYS = { YTM: "ytmState" };
 
 // DOM Elements
+const brandLogo = document.getElementById("brand-logo");
+const customLogoImg = document.getElementById("custom-logo-img");
+const defaultLogoText = document.getElementById("default-logo-text");
+
+const clockGroup = document.getElementById("clock-group");
 const clockDisplay = document.getElementById("clock-display");
 const dateDisplay = document.getElementById("date-display");
-const clockFormatBtn = document.getElementById("clock-format-btn");
 
+const bgMoodTint = document.getElementById("bg-mood-tint");
 const bgCustom = document.getElementById("bg-custom");
 const bgLayerA = document.getElementById("bg-layer-a");
 const bgLayerB = document.getElementById("bg-layer-b");
@@ -44,6 +118,12 @@ const iconPlay = document.getElementById("icon-play");
 const iconPause = document.getElementById("icon-pause");
 
 const desktopAppsEl = document.getElementById("desktop-apps");
+const moodBarEl = document.getElementById("mood-bar");
+const moodToastEl = document.getElementById("mood-toast");
+const toastMoodsEl = document.getElementById("toast-moods");
+const dismissToastBtn = document.getElementById("dismiss-toast-btn");
+
+// Modals & Customize
 const addAppBtn = document.getElementById("add-app-btn");
 const addAppModal = document.getElementById("add-app-modal");
 const addAppForm = document.getElementById("add-app-form");
@@ -51,10 +131,21 @@ const cancelModalBtn = document.getElementById("cancel-modal-btn");
 const appNameInput = document.getElementById("app-name-input");
 const appUrlInput = document.getElementById("app-url-input");
 
-// Settings DOM
+const addMoodBtn = document.getElementById("add-mood-btn");
+const addMoodModal = document.getElementById("add-mood-modal");
+const addMoodForm = document.getElementById("add-mood-form");
+const cancelMoodBtn = document.getElementById("cancel-mood-btn");
+const moodNameInput = document.getElementById("mood-name-input");
+const moodIconInput = document.getElementById("mood-icon-input");
+const moodColorInput = document.getElementById("mood-color-input");
+
 const settingsBtn = document.getElementById("settings-btn");
 const settingsModal = document.getElementById("settings-modal");
 const closeSettingsBtn = document.getElementById("close-settings-btn");
+const setting24h = document.getElementById("setting-24h");
+const settingShowLogo = document.getElementById("setting-show-logo");
+const settingLogoFile = document.getElementById("setting-logo-file");
+const resetLogoBtn = document.getElementById("reset-logo-btn");
 const settingMusicPill = document.getElementById("setting-music-pill");
 const settingAlbumBg = document.getElementById("setting-album-bg");
 const settingClockSize = document.getElementById("setting-clock-size");
@@ -66,22 +157,21 @@ const applyBgUrlBtn = document.getElementById("apply-bg-url-btn");
 const settingBgFile = document.getElementById("setting-bg-file");
 const resetBgBtn = document.getElementById("reset-bg-btn");
 
-// Customize Mode DOM
 const customizeBtn = document.getElementById("customize-btn");
 const customizeBar = document.getElementById("customize-bar");
 const fontSelect = document.getElementById("font-select");
 const importFontInput = document.getElementById("import-font-input");
-const resetMusicPosBtn = document.getElementById("reset-music-pos-btn");
+const resetLayoutBtn = document.getElementById("reset-layout-btn");
 const doneCustomizeBtn = document.getElementById("done-customize-btn");
 
 let isCustomizing = false;
 let loadedCustomFontUrl = "";
-let use24Hour = true;
 let activeBgLayer = "A";
 let currentArtworkUrl = "";
 let latestMusicState = null;
-let apps = loadAppsFromLocalStorage();
 let settings = loadSettings();
+let moods = loadMoods();
+let activeMoodId = localStorage.getItem(LOCAL_ACTIVE_MOOD_KEY) || moods[0].id;
 
 /* ---------- Settings Persistence & Application ---------- */
 function loadSettings() {
@@ -103,6 +193,17 @@ function saveSettings() {
 }
 
 function applySettings() {
+  // Logo visibility & custom logo
+  brandLogo.classList.toggle("hidden", !settings.showLogo);
+  if (settings.customLogo) {
+    customLogoImg.src = settings.customLogo;
+    customLogoImg.classList.remove("hidden");
+    defaultLogoText.classList.add("hidden");
+  } else {
+    customLogoImg.classList.add("hidden");
+    defaultLogoText.classList.remove("hidden");
+  }
+
   // Music pill visibility
   musicPill.classList.toggle("hidden", !settings.showMusicPill);
 
@@ -126,7 +227,9 @@ function applySettings() {
     setBackgroundArtwork(latestMusicState.artwork);
   }
 
-  // Sync modal controls
+  // Sync settings modal inputs
+  setting24h.checked = settings.use24Hour;
+  settingShowLogo.checked = settings.showLogo;
   settingMusicPill.checked = settings.showMusicPill;
   settingAlbumBg.checked = settings.syncAlbumBg;
   settingClockSize.value = settings.clockSizeVh;
@@ -136,11 +239,24 @@ function applySettings() {
   settingBgUrl.value = settings.customBg.startsWith("data:") ? "" : settings.customBg;
 
   applyClockFont();
-  applyMusicPosition();
+  applyElementPosition(musicPill, settings.musicPos);
+  applyElementPosition(clockGroup, settings.clockPos);
+  updateClock();
+}
+
+function applyElementPosition(el, pos) {
+  if (pos && typeof pos.x === "number" && typeof pos.y === "number") {
+    el.classList.add("is-custom-pos");
+    el.style.left = `${pos.x}%`;
+    el.style.top = `${pos.y}%`;
+  } else {
+    el.classList.remove("is-custom-pos");
+    el.style.left = "";
+    el.style.top = "";
+  }
 }
 
 async function applyClockFont() {
-  // Ensure custom option exists in dropdown if a font was imported
   let customOpt = fontSelect.querySelector('option[value="custom"]');
   if (settings.customFontData) {
     if (!customOpt) {
@@ -177,23 +293,11 @@ async function applyClockFont() {
   fontSelect.value = selected;
 }
 
-function applyMusicPosition() {
-  if (settings.musicPos && typeof settings.musicPos.x === "number" && typeof settings.musicPos.y === "number") {
-    musicPill.classList.add("is-custom-pos");
-    musicPill.style.left = `${settings.musicPos.x}%`;
-    musicPill.style.top = `${settings.musicPos.y}%`;
-  } else {
-    musicPill.classList.remove("is-custom-pos");
-    musicPill.style.left = "";
-    musicPill.style.top = "";
-  }
-}
-
 /* ---------- Clock & Date ---------- */
 function updateClock() {
   const now = new Date();
   let hours = now.getHours();
-  if (!use24Hour) {
+  if (!settings.use24Hour) {
     hours = hours % 12 || 12;
   }
   const hh = String(hours).padStart(2, "0");
@@ -206,13 +310,6 @@ function updateClock() {
     day: "numeric",
   });
 }
-
-clockFormatBtn.addEventListener("click", async () => {
-  use24Hour = !use24Hour;
-  clockFormatBtn.textContent = use24Hour ? "24H" : "12H";
-  updateClock();
-  await chrome.storage.local.set({ [STORAGE_KEYS.CLOCK_24H]: use24Hour });
-});
 
 /* ---------- Wallpaper Crossfade ---------- */
 function setBackgroundArtwork(url) {
@@ -299,29 +396,115 @@ document.getElementById("btn-next").addEventListener("click", () => sendYtmContr
 document.getElementById("btn-prev").addEventListener("click", () => sendYtmControl("PREV"));
 document.getElementById("open-ytm-btn").addEventListener("click", () => sendYtmControl("FOCUS_OR_OPEN"));
 
-/* ---------- Freely Draggable Desktop App Icons ---------- */
-function loadAppsFromLocalStorage() {
+/* ---------- Mood Orientator ---------- */
+function loadMoods() {
   try {
-    const raw = localStorage.getItem(LOCAL_APPS_KEY);
-    if (!raw) return DEFAULT_APPS.map((app) => ({ ...app }));
+    const raw = localStorage.getItem(LOCAL_MOODS_KEY);
+    if (!raw) return structuredClone(DEFAULT_MOODS);
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return DEFAULT_APPS.map((app) => ({ ...app }));
-    return parsed.map((app, i) => ({
-      id: app.id || `app-${i}-${Date.now()}`,
-      name: app.name || "App",
-      url: app.url || "https://google.com",
-      x: typeof app.x === "number" ? app.x : 50,
-      y: typeof app.y === "number" ? app.y : 74,
-    }));
+    if (!Array.isArray(parsed) || parsed.length === 0) return structuredClone(DEFAULT_MOODS);
+    return parsed;
   } catch {
-    return DEFAULT_APPS.map((app) => ({ ...app }));
+    return structuredClone(DEFAULT_MOODS);
   }
 }
 
-function saveAppsToLocalStorage() {
-  localStorage.setItem(LOCAL_APPS_KEY, JSON.stringify(apps));
+function saveMoods() {
+  localStorage.setItem(LOCAL_MOODS_KEY, JSON.stringify(moods));
 }
 
+function getActiveMood() {
+  return moods.find((m) => m.id === activeMoodId) || moods[0];
+}
+
+function applyMoodTheme(mood) {
+  if (mood.tint) {
+    bgMoodTint.style.background = `
+      radial-gradient(circle at 25% 25%, ${mood.tint}44, transparent 55%),
+      radial-gradient(circle at 75% 75%, ${mood.tint}33, transparent 58%)
+    `;
+    bgMoodTint.classList.add("is-active");
+  } else {
+    bgMoodTint.classList.remove("is-active");
+    bgMoodTint.style.background = "";
+  }
+}
+
+function selectMood(moodId) {
+  const found = moods.find((m) => m.id === moodId);
+  if (!found) return;
+  activeMoodId = found.id;
+  localStorage.setItem(LOCAL_ACTIVE_MOOD_KEY, activeMoodId);
+  applyMoodTheme(found);
+  renderMoodBar();
+  renderApps();
+}
+
+function renderMoodBar() {
+  moodBarEl.innerHTML = "";
+  moods.forEach((mood, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `mood-chip${mood.id === activeMoodId ? " is-active" : ""}${mood.isCustom ? " is-custom" : ""}`;
+    btn.title = mood.name;
+    btn.innerHTML = `<span>${mood.icon}</span><span>${mood.name}</span>`;
+
+    if (mood.isCustom) {
+      const del = document.createElement("span");
+      del.className = "mood-chip-remove";
+      del.textContent = "×";
+      del.title = `Remove ${mood.name}`;
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        moods.splice(idx, 1);
+        if (activeMoodId === mood.id) {
+          activeMoodId = moods[0].id;
+          localStorage.setItem(LOCAL_ACTIVE_MOOD_KEY, activeMoodId);
+        }
+        saveMoods();
+        selectMood(activeMoodId);
+      });
+      btn.appendChild(del);
+    }
+
+    btn.addEventListener("click", () => selectMood(mood.id));
+    moodBarEl.appendChild(btn);
+  });
+}
+
+async function checkFirstLaunchMoodToast() {
+  try {
+    if (!chrome.storage?.session) return;
+    const { moodPromptShown } = await chrome.storage.session.get("moodPromptShown");
+    if (moodPromptShown) return;
+
+    toastMoodsEl.innerHTML = "";
+    moods.forEach((mood) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-mood-btn";
+      btn.textContent = `${mood.icon} ${mood.name}`;
+      btn.addEventListener("click", () => {
+        selectMood(mood.id);
+        hideMoodToast();
+      });
+      toastMoodsEl.appendChild(btn);
+    });
+
+    moodToastEl.classList.remove("hidden");
+  } catch {
+    // Ignore if session storage is unavailable
+  }
+}
+
+function hideMoodToast() {
+  moodToastEl.classList.add("hidden");
+  chrome.storage?.session?.set({ moodPromptShown: true }).catch(() => {});
+}
+
+dismissToastBtn.addEventListener("click", hideMoodToast);
+
+/* ---------- Freely Draggable Desktop App Icons ---------- */
 function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
 }
@@ -335,7 +518,7 @@ function getFaviconUrl(siteUrl) {
   }
 }
 
-function attachDragBehavior(el, app) {
+function attachAppDragBehavior(el, app) {
   let isPointerDown = false;
   let hasDragged = false;
   let suppressNextClick = false;
@@ -369,7 +552,7 @@ function attachDragBehavior(el, app) {
       const vw = window.innerWidth || 1;
       const vh = window.innerHeight || 1;
       app.x = clamp(initialXPct + (dx / vw) * 100, 3, 97);
-      app.y = clamp(initialYPct + (dy / vh) * 100, 5, 93);
+      app.y = clamp(initialYPct + (dy / vh) * 100, 5, 88);
       el.style.left = `${app.x}%`;
       el.style.top = `${app.y}%`;
     }
@@ -385,7 +568,7 @@ function attachDragBehavior(el, app) {
 
     if (hasDragged) {
       suppressNextClick = true;
-      saveAppsToLocalStorage();
+      saveMoods();
       setTimeout(() => {
         suppressNextClick = false;
       }, 60);
@@ -405,6 +588,8 @@ function attachDragBehavior(el, app) {
 
 function renderApps() {
   desktopAppsEl.innerHTML = "";
+  const currentMood = getActiveMood();
+  const apps = currentMood.apps || [];
 
   apps.forEach((app, index) => {
     const link = document.createElement("a");
@@ -441,8 +626,8 @@ function renderApps() {
     removeBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      apps.splice(index, 1);
-      saveAppsToLocalStorage();
+      currentMood.apps.splice(index, 1);
+      saveMoods();
       renderApps();
     });
     squircle.appendChild(removeBtn);
@@ -453,26 +638,120 @@ function renderApps() {
 
     link.appendChild(squircle);
     link.appendChild(label);
-    attachDragBehavior(link, app);
+    attachAppDragBehavior(link, app);
     desktopAppsEl.appendChild(link);
   });
 }
 
-/* ---------- Add App Modal ---------- */
-function openAddModal() {
+/* ---------- Customize Mode: Drag Clock & Music Pill ---------- */
+function enableCustomizeDrag(el, posKey) {
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let initXPct = 50;
+  let initYPct = 50;
+
+  el.addEventListener("pointerdown", (e) => {
+    if (!isCustomizing || e.button !== 0) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    if (settings[posKey]) {
+      initXPct = settings[posKey].x;
+      initYPct = settings[posKey].y;
+    } else {
+      const rect = el.getBoundingClientRect();
+      initXPct = ((rect.left + rect.width / 2) / vw) * 100;
+      initYPct = ((rect.top + rect.height / 2) / vh) * 100;
+    }
+
+    el.classList.add("is-custom-pos", "is-dragging");
+    el.style.left = `${initXPct}%`;
+    el.style.top = `${initYPct}%`;
+    el.setPointerCapture(e.pointerId);
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const x = clamp(initXPct + ((e.clientX - startX) / vw) * 100, 6, 94);
+    const y = clamp(initYPct + ((e.clientY - startY) / vh) * 100, 8, 90);
+    settings[posKey] = { x, y };
+    el.style.left = `${x}%`;
+    el.style.top = `${y}%`;
+  });
+
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (el.hasPointerCapture(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    el.classList.remove("is-dragging");
+    saveSettings();
+  };
+
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+}
+
+enableCustomizeDrag(musicPill, "musicPos");
+enableCustomizeDrag(clockGroup, "clockPos");
+
+function setCustomizeMode(active) {
+  isCustomizing = active;
+  document.body.classList.toggle("is-customizing", active);
+  customizeBar.classList.toggle("hidden", !active);
+}
+
+customizeBtn.addEventListener("click", () => setCustomizeMode(!isCustomizing));
+doneCustomizeBtn.addEventListener("click", () => setCustomizeMode(false));
+
+fontSelect.addEventListener("change", () => {
+  settings.clockFont = fontSelect.value;
+  saveSettings();
+  applyClockFont();
+});
+
+importFontInput.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === "string") {
+      settings.customFontData = reader.result;
+      settings.customFontName = file.name.replace(/\.[^.]+$/, "");
+      settings.clockFont = "custom";
+      saveSettings();
+      applyClockFont();
+    }
+  };
+  reader.readAsDataURL(file);
+  importFontInput.value = "";
+});
+
+resetLayoutBtn.addEventListener("click", () => {
+  settings.musicPos = null;
+  settings.clockPos = null;
+  saveSettings();
+  applyElementPosition(musicPill, null);
+  applyElementPosition(clockGroup, null);
+});
+
+/* ---------- Add App Modal (inside Customize Mode) ---------- */
+addAppBtn.addEventListener("click", () => {
   addAppForm.reset();
   addAppModal.classList.remove("hidden");
   appNameInput.focus();
-}
+});
 
-function closeAddModal() {
-  addAppModal.classList.add("hidden");
-}
-
-addAppBtn.addEventListener("click", openAddModal);
-cancelModalBtn.addEventListener("click", closeAddModal);
+cancelModalBtn.addEventListener("click", () => addAppModal.classList.add("hidden"));
 addAppModal.addEventListener("click", (e) => {
-  if (e.target === addAppModal) closeAddModal();
+  if (e.target === addAppModal) addAppModal.classList.add("hidden");
 });
 
 addAppForm.addEventListener("submit", (e) => {
@@ -480,38 +759,100 @@ addAppForm.addEventListener("submit", (e) => {
   const name = appNameInput.value.trim();
   let url = appUrlInput.value.trim();
   if (!name || !url) return;
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
 
-  if (!/^https?:\/\//i.test(url)) {
-    url = `https://${url}`;
-  }
-
-  const offset = (apps.length % 5) * 3;
-  apps.push({
+  const currentMood = getActiveMood();
+  const offset = (currentMood.apps.length % 5) * 3;
+  currentMood.apps.push({
     id: `app-${Date.now()}`,
     name,
     url,
     x: clamp(50 + offset - 6, 10, 90),
-    y: 84,
+    y: 80,
   });
-  saveAppsToLocalStorage();
+  saveMoods();
   renderApps();
-  closeAddModal();
+  addAppModal.classList.add("hidden");
+});
+
+/* ---------- Add Custom Mood Modal ---------- */
+addMoodBtn.addEventListener("click", () => {
+  addMoodForm.reset();
+  moodIconInput.value = "✨";
+  moodColorInput.value = "#3b82f6";
+  addMoodModal.classList.remove("hidden");
+  moodNameInput.focus();
+});
+
+cancelMoodBtn.addEventListener("click", () => addMoodModal.classList.add("hidden"));
+addMoodModal.addEventListener("click", (e) => {
+  if (e.target === addMoodModal) addMoodModal.classList.add("hidden");
+});
+
+addMoodForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = moodNameInput.value.trim();
+  const icon = moodIconInput.value.trim() || "✨";
+  const tint = moodColorInput.value;
+  if (!name) return;
+
+  const newMood = {
+    id: `mood-${Date.now()}`,
+    name,
+    icon,
+    tint,
+    isCustom: true,
+    apps: structuredClone(DEFAULT_MOODS[0].apps),
+  };
+  moods.push(newMood);
+  saveMoods();
+  selectMood(newMood.id);
+  addMoodModal.classList.add("hidden");
 });
 
 /* ---------- Settings Modal & Handlers ---------- */
-function openSettings() {
+settingsBtn.addEventListener("click", () => {
   applySettings();
   settingsModal.classList.remove("hidden");
-}
+});
 
-function closeSettings() {
-  settingsModal.classList.add("hidden");
-}
-
-settingsBtn.addEventListener("click", openSettings);
-closeSettingsBtn.addEventListener("click", closeSettings);
+closeSettingsBtn.addEventListener("click", () => settingsModal.classList.add("hidden"));
 settingsModal.addEventListener("click", (e) => {
-  if (e.target === settingsModal) closeSettings();
+  if (e.target === settingsModal) settingsModal.classList.add("hidden");
+});
+
+setting24h.addEventListener("change", () => {
+  settings.use24Hour = setting24h.checked;
+  saveSettings();
+  updateClock();
+});
+
+settingShowLogo.addEventListener("change", () => {
+  settings.showLogo = settingShowLogo.checked;
+  saveSettings();
+  applySettings();
+});
+
+settingLogoFile.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === "string") {
+      settings.customLogo = reader.result;
+      settings.showLogo = true;
+      saveSettings();
+      applySettings();
+    }
+  };
+  reader.readAsDataURL(file);
+  settingLogoFile.value = "";
+});
+
+resetLogoBtn.addEventListener("click", () => {
+  settings.customLogo = "";
+  saveSettings();
+  applySettings();
 });
 
 settingMusicPill.addEventListener("change", () => {
@@ -567,118 +908,15 @@ resetBgBtn.addEventListener("click", () => {
   applySettings();
 });
 
-/* ---------- Customize Mode & Draggable Music Pill ---------- */
-function setCustomizeMode(active) {
-  isCustomizing = active;
-  document.body.classList.toggle("is-customizing", active);
-  customizeBar.classList.toggle("hidden", !active);
-}
-
-customizeBtn.addEventListener("click", () => setCustomizeMode(!isCustomizing));
-doneCustomizeBtn.addEventListener("click", () => setCustomizeMode(false));
-
-fontSelect.addEventListener("change", () => {
-  settings.clockFont = fontSelect.value;
-  saveSettings();
-  applyClockFont();
-});
-
-importFontInput.addEventListener("change", (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === "string") {
-      settings.customFontData = reader.result;
-      settings.customFontName = file.name.replace(/\.[^.]+$/, "");
-      settings.clockFont = "custom";
-      saveSettings();
-      applyClockFont();
-    }
-  };
-  reader.readAsDataURL(file);
-  importFontInput.value = "";
-});
-
-resetMusicPosBtn.addEventListener("click", () => {
-  settings.musicPos = null;
-  saveSettings();
-  applyMusicPosition();
-});
-
-// Drag music pill when Customize Mode is active
-(() => {
-  let dragging = false;
-  let startX = 0;
-  let startY = 0;
-  let initXPct = 50;
-  let initYPct = 60;
-
-  musicPill.addEventListener("pointerdown", (e) => {
-    if (!isCustomizing || e.button !== 0) return;
-    dragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
-
-    const vw = window.innerWidth || 1;
-    const vh = window.innerHeight || 1;
-    if (settings.musicPos) {
-      initXPct = settings.musicPos.x;
-      initYPct = settings.musicPos.y;
-    } else {
-      const rect = musicPill.getBoundingClientRect();
-      initXPct = ((rect.left + rect.width / 2) / vw) * 100;
-      initYPct = ((rect.top + rect.height / 2) / vh) * 100;
-    }
-
-    musicPill.classList.add("is-custom-pos", "is-dragging");
-    musicPill.style.left = `${initXPct}%`;
-    musicPill.style.top = `${initYPct}%`;
-    musicPill.setPointerCapture(e.pointerId);
-  });
-
-  musicPill.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const vw = window.innerWidth || 1;
-    const vh = window.innerHeight || 1;
-    const x = clamp(initXPct + ((e.clientX - startX) / vw) * 100, 8, 92);
-    const y = clamp(initYPct + ((e.clientY - startY) / vh) * 100, 8, 92);
-    settings.musicPos = { x, y };
-    musicPill.style.left = `${x}%`;
-    musicPill.style.top = `${y}%`;
-  });
-
-  const endMusicDrag = (e) => {
-    if (!dragging) return;
-    dragging = false;
-    if (musicPill.hasPointerCapture(e.pointerId)) {
-      musicPill.releasePointerCapture(e.pointerId);
-    }
-    musicPill.classList.remove("is-dragging");
-    saveSettings();
-  };
-
-  musicPill.addEventListener("pointerup", endMusicDrag);
-  musicPill.addEventListener("pointercancel", endMusicDrag);
-})();
-
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {
   applySettings();
+  selectMood(activeMoodId);
 
-  const stored = await chrome.storage.local.get([
-    STORAGE_KEYS.YTM,
-    STORAGE_KEYS.CLOCK_24H,
-  ]);
-
-  if (typeof stored[STORAGE_KEYS.CLOCK_24H] === "boolean") {
-    use24Hour = stored[STORAGE_KEYS.CLOCK_24H];
-  }
-  clockFormatBtn.textContent = use24Hour ? "24H" : "12H";
   updateClock();
   setInterval(updateClock, 1000);
 
-  renderApps();
+  const stored = await chrome.storage.local.get([STORAGE_KEYS.YTM]);
   renderMusicState(stored[STORAGE_KEYS.YTM] || null);
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -687,6 +925,8 @@ async function init() {
       renderMusicState(changes[STORAGE_KEYS.YTM].newValue || null);
     }
   });
+
+  checkFirstLaunchMoodToast();
 }
 
 init();
