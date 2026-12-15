@@ -1,6 +1,8 @@
-# ToadUI
-
-A minimal, macOS-inspired Chrome New Tab extension featuring glassmorphic typography, live YouTube Music integration, freely draggable desktop shortcuts, and mood-based themes.
+<div align="center">
+  <img src="icons/SVG/logologo.svg" alt="ToadUI Logo" width="88" />
+  <h1>ToadUI</h1>
+  <p>A minimal, macOS-inspired Chrome New Tab extension featuring glassmorphic typography, live YouTube Music integration, freely draggable desktop shortcuts, and mood-based themes.</p>
+</div>
 
 ## Features
 
