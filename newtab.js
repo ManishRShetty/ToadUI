@@ -414,36 +414,36 @@ function getMountainBlendState() {
   const now = new Date();
   const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 
-  // Smooth sun-tracking blend windows (in minutes from midnight)
-  if (mins >= 270 && mins < 390) {
-    // 04:30 -> 06:30: night -> dawn
-    return { from: "night", to: "dawn", alpha: (mins - 270) / 120 };
+  // Symmetrical 24h sun cycle: night -> sunset (sunrise) -> dawn -> day -> dawn -> sunset -> night
+  if (mins >= 270 && mins < 360) {
+    // 04:30 -> 06:00: night -> sunset (sunrise glow)
+    return { from: "night", to: "sunset", alpha: (mins - 270) / 90 };
   }
-  if (mins >= 390 && mins < 450) {
-    // 06:30 -> 07:30: pure dawn
-    return { from: "dawn", to: "dawn", alpha: 0 };
+  if (mins >= 360 && mins < 450) {
+    // 06:00 -> 07:30: sunset -> dawn (morning mist)
+    return { from: "sunset", to: "dawn", alpha: (mins - 360) / 90 };
   }
-  if (mins >= 450 && mins < 570) {
-    // 07:30 -> 09:30: dawn -> day
-    return { from: "dawn", to: "day", alpha: (mins - 450) / 120 };
+  if (mins >= 450 && mins < 540) {
+    // 07:30 -> 09:00: dawn -> day
+    return { from: "dawn", to: "day", alpha: (mins - 450) / 90 };
   }
-  if (mins >= 570 && mins < 975) {
-    // 09:30 -> 16:15: pure day
+  if (mins >= 540 && mins < 960) {
+    // 09:00 -> 16:00: pure day
     return { from: "day", to: "day", alpha: 0 };
   }
-  if (mins >= 975 && mins < 1095) {
-    // 16:15 -> 18:15: day -> sunset
-    return { from: "day", to: "sunset", alpha: (mins - 975) / 120 };
+  if (mins >= 960 && mins < 1035) {
+    // 16:00 -> 17:15: day -> dawn (late afternoon)
+    return { from: "day", to: "dawn", alpha: (mins - 960) / 75 };
   }
-  if (mins >= 1095 && mins < 1125) {
-    // 18:15 -> 18:45: pure sunset
-    return { from: "sunset", to: "sunset", alpha: 0 };
+  if (mins >= 1035 && mins < 1110) {
+    // 17:15 -> 18:30: dawn -> sunset (golden hour)
+    return { from: "dawn", to: "sunset", alpha: (mins - 1035) / 75 };
   }
-  if (mins >= 1125 && mins < 1230) {
-    // 18:45 -> 20:30: sunset -> night
-    return { from: "sunset", to: "night", alpha: (mins - 1125) / 105 };
+  if (mins >= 1110 && mins < 1200) {
+    // 18:30 -> 20:00: sunset -> night
+    return { from: "sunset", to: "night", alpha: (mins - 1110) / 90 };
   }
-  // 20:30 -> 04:30: pure night
+  // 20:00 -> 04:30: pure night
   return { from: "night", to: "night", alpha: 0 };
 }
 
