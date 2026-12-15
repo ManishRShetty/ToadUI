@@ -13,15 +13,19 @@
 - **Customize Mode**: Click the pencil icon in the top-right corner to freely drag and reposition the clock, music player, and circular app icons anywhere on screen, add shortcuts, or import custom fonts.
 - **Settings**: Toggle the 24H/12H clock, show/hide or upload a custom logo, adjust clock size and wallpaper blur, or set a custom background image (URL or local upload).
 
-## Installation (Load Unpacked)
+## Installation (Chrome & Edge)
 
-1. Clone or download this repository.
-2. Open Chrome and navigate to `chrome://extensions`.
-3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the `ToadUI` project folder.
+1. Download the latest `ToadUI-v0.1.0.zip` from [GitHub Releases](https://github.com/ManishRShetty/ToadUI/releases) (or clone this repository) and extract it.
+2. Open `chrome://extensions` in Chrome (or `edge://extensions` in Microsoft Edge).
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the extracted `ToadUI` folder.
 5. Open a new tab (`Ctrl+T` / `Cmd+T`) to launch **ToadUI**.
 
 > **Note:** If you already had `music.youtube.com` open before loading the extension, refresh that tab once so the content script attaches.
+
+## Privacy
+
+ToadUI stores all settings and customizations locally in your browser. See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Project Structure
 
