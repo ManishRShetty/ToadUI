@@ -337,6 +337,31 @@
 
         <div class="setting-row">
           <div class="setting-info">
+            <span class="setting-name">Wallpaper Mode</span>
+            <span class="setting-desc">Switch between Album Art and Dynamic Mountain (Beta)</span>
+          </div>
+          <select id="setting-wallpaper-mode" class="customize-select" aria-label="Wallpaper Mode">
+            <option value="album">Album Art (Default)</option>
+            <option value="mountain">Dynamic Mountain (Beta)</option>
+          </select>
+        </div>
+
+        <div id="mountain-time-row" class="setting-row hidden">
+          <div class="setting-info">
+            <span class="setting-name">Mountain Time</span>
+            <span class="setting-desc">Auto-sync with clock or preview a phase</span>
+          </div>
+          <select id="setting-mountain-time" class="customize-select" aria-label="Mountain Time">
+            <option value="auto">Auto (Time)</option>
+            <option value="dawn">Dawn</option>
+            <option value="day">Day</option>
+            <option value="sunset">Sunset</option>
+            <option value="night">Night</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
             <span class="setting-name">Music Visualizer</span>
             <span class="setting-desc">Animate background blur or bars to the beat</span>
           </div>

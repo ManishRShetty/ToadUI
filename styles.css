@@ -105,6 +105,12 @@ body {
   opacity: 1;
 }
 
+.bg-art-layer.is-mountain {
+  filter: brightness(0.92);
+  transform: scale(1.01);
+  transition: opacity 4.5s ease-in-out;
+}
+
 .bg-blur-drift {
   z-index: 3;
   backdrop-filter: blur(26px) saturate(1.25);

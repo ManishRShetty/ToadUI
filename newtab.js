@@ -94,6 +94,8 @@ const DEFAULT_SETTINGS = {
   showMusicPill: true,
   showWeather: false,
   syncAlbumBg: true,
+  wallpaperMode: "album",
+  mountainTime: "auto",
   visualizerMode: "off",
   musicStyle: "pill",
   musicScale: 1,
@@ -174,6 +176,9 @@ const settingLogoFile = document.getElementById("setting-logo-file");
 const resetLogoBtn = document.getElementById("reset-logo-btn");
 const settingMusicPill = document.getElementById("setting-music-pill");
 const settingAlbumBg = document.getElementById("setting-album-bg");
+const settingWallpaperMode = document.getElementById("setting-wallpaper-mode");
+const mountainTimeRow = document.getElementById("mountain-time-row");
+const settingMountainTime = document.getElementById("setting-mountain-time");
 const settingVisualizer = document.getElementById("setting-visualizer");
 const pillVisualizerEl = document.getElementById("pill-visualizer");
 const settingClockSize = document.getElementById("setting-clock-size");
@@ -290,11 +295,18 @@ function applySettings() {
     bgCustom.style.backgroundImage = "";
   }
 
-  // Album art background sync
-  if (!settings.syncAlbumBg) {
+  // Wallpaper mode & album art sync
+  const isMountain = settings.wallpaperMode === "mountain";
+  if (settingWallpaperMode) settingWallpaperMode.value = isMountain ? "mountain" : "album";
+  mountainTimeRow?.classList.toggle("hidden", !isMountain);
+  if (settingMountainTime) settingMountainTime.value = settings.mountainTime || "auto";
+
+  if (isMountain) {
+    setBackgroundArtwork(getMountainAssetUrl());
+  } else if (!settings.syncAlbumBg) {
     setBackgroundArtwork("");
-  } else if (latestMusicState?.artwork) {
-    setBackgroundArtwork(latestMusicState.artwork);
+  } else {
+    setBackgroundArtwork(latestMusicState?.artwork || "");
   }
 
   // Sync settings modal inputs
@@ -387,11 +399,99 @@ function updateClock() {
     month: "short",
     day: "numeric",
   });
+
+  if (settings.wallpaperMode === "mountain" && settings.mountainTime === "auto") {
+    applyMountainAutoBlend();
+  }
 }
 
-/* ---------- Wallpaper Crossfade ---------- */
+/* ---------- Dynamic Mountain (Beta) & Wallpaper Crossfade ---------- */
+function mountainUrl(phase) {
+  return `assets/mountain/mountain-${phase}.png`;
+}
+
+function getMountainBlendState() {
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+
+  // Smooth sun-tracking blend windows (in minutes from midnight)
+  if (mins >= 270 && mins < 390) {
+    // 04:30 -> 06:30: night -> dawn
+    return { from: "night", to: "dawn", alpha: (mins - 270) / 120 };
+  }
+  if (mins >= 390 && mins < 450) {
+    // 06:30 -> 07:30: pure dawn
+    return { from: "dawn", to: "dawn", alpha: 0 };
+  }
+  if (mins >= 450 && mins < 570) {
+    // 07:30 -> 09:30: dawn -> day
+    return { from: "dawn", to: "day", alpha: (mins - 450) / 120 };
+  }
+  if (mins >= 570 && mins < 975) {
+    // 09:30 -> 16:15: pure day
+    return { from: "day", to: "day", alpha: 0 };
+  }
+  if (mins >= 975 && mins < 1095) {
+    // 16:15 -> 18:15: day -> sunset
+    return { from: "day", to: "sunset", alpha: (mins - 975) / 120 };
+  }
+  if (mins >= 1095 && mins < 1125) {
+    // 18:15 -> 18:45: pure sunset
+    return { from: "sunset", to: "sunset", alpha: 0 };
+  }
+  if (mins >= 1125 && mins < 1230) {
+    // 18:45 -> 20:30: sunset -> night
+    return { from: "sunset", to: "night", alpha: (mins - 1125) / 105 };
+  }
+  // 20:30 -> 04:30: pure night
+  return { from: "night", to: "night", alpha: 0 };
+}
+
+let lastAutoBlendKey = "";
+
+function applyMountainAutoBlend() {
+  const { from, to, alpha } = getMountainBlendState();
+  const fromUrl = mountainUrl(from);
+  const toUrl = mountainUrl(to);
+  const clampedAlpha = clamp(alpha, 0, 1);
+  const key = `${fromUrl}|${toUrl}|${clampedAlpha.toFixed(2)}`;
+  if (key === lastAutoBlendKey) return;
+  lastAutoBlendKey = key;
+  currentArtworkUrl = key;
+
+  bgLayerA.classList.add("is-mountain", "is-visible");
+  bgLayerB.classList.add("is-mountain", "is-visible");
+
+  if (bgLayerA.style.backgroundImage !== `url("${fromUrl}")`) {
+    bgLayerA.style.backgroundImage = `url("${fromUrl}")`;
+  }
+  if (bgLayerB.style.backgroundImage !== `url("${toUrl}")`) {
+    bgLayerB.style.backgroundImage = `url("${toUrl}")`;
+  }
+
+  bgLayerA.style.opacity = "1";
+  bgLayerB.style.opacity = clampedAlpha.toFixed(3);
+}
+
+function getMountainAssetUrl() {
+  const phase = settings.mountainTime && settings.mountainTime !== "auto"
+    ? settings.mountainTime
+    : getMountainBlendState().from;
+  return mountainUrl(phase);
+}
+
 function setBackgroundArtwork(url) {
-  const effectiveUrl = settings.syncAlbumBg ? url : "";
+  const isMountain = settings.wallpaperMode === "mountain";
+  if (isMountain && settings.mountainTime === "auto") {
+    applyMountainAutoBlend();
+    return;
+  }
+
+  lastAutoBlendKey = "";
+  bgLayerA.style.opacity = "";
+  bgLayerB.style.opacity = "";
+
+  const effectiveUrl = isMountain ? getMountainAssetUrl() : (settings.syncAlbumBg ? url : "");
   if (effectiveUrl === currentArtworkUrl) return;
   currentArtworkUrl = effectiveUrl;
 
@@ -407,6 +507,7 @@ function setBackgroundArtwork(url) {
   const preloader = new Image();
   preloader.onload = () => {
     if (currentArtworkUrl !== effectiveUrl) return;
+    incoming.classList.toggle("is-mountain", isMountain);
     incoming.style.backgroundImage = `url("${effectiveUrl}")`;
     incoming.classList.add("is-visible");
     outgoing.classList.remove("is-visible");
@@ -1049,6 +1150,18 @@ settingLogoFile.addEventListener("change", (e) => {
 
 resetLogoBtn.addEventListener("click", () => {
   settings.customLogo = "";
+  saveSettings();
+  applySettings();
+});
+
+settingWallpaperMode?.addEventListener("change", () => {
+  settings.wallpaperMode = settingWallpaperMode.value;
+  saveSettings();
+  applySettings();
+});
+
+settingMountainTime?.addEventListener("change", () => {
+  settings.mountainTime = settingMountainTime.value;
   saveSettings();
   applySettings();
 });
