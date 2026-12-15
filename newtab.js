@@ -207,14 +207,14 @@ function saveSettings() {
 
 function applySettings() {
   // Logo visibility & custom logo
-  brandLogo.classList.toggle("hidden", !settings.showLogo);
-  if (settings.customLogo) {
+  brandLogo?.classList.toggle("hidden", !settings.showLogo);
+  if (settings.customLogo && customLogoImg) {
     customLogoImg.src = settings.customLogo;
     customLogoImg.classList.remove("hidden");
-    defaultLogoImg.classList.add("hidden");
+    defaultLogoImg?.classList.add("hidden");
   } else {
-    customLogoImg.classList.add("hidden");
-    defaultLogoImg.classList.remove("hidden");
+    customLogoImg?.classList.add("hidden");
+    defaultLogoImg?.classList.remove("hidden");
   }
 
   // Music pill visibility
@@ -898,7 +898,7 @@ resetBgBtn.addEventListener("click", () => {
   applySettings();
 });
 
-/* ---------- Music Visualizer Engine (Real Audio FFT) ---------- */
+/* ---------- Music Visualizer Engine ---------- */
 const VIZ_BAR_COUNT = 8;
 const vizBars = [];
 for (let i = 0; i < VIZ_BAR_COUNT; i++) {
@@ -908,45 +908,23 @@ for (let i = 0; i < VIZ_BAR_COUNT; i++) {
   vizBars.push(bar);
 }
 
-let liveAudioFrame = null;
-let liveAudioTimestamp = 0;
-
-function connectVisualizerPort() {
-  try {
-    const port = chrome.runtime.connect({ name: "visualizer" });
-    port.onMessage.addListener((msg) => {
-      if (msg?.type === "AUDIO_FRAME" && msg.payload) {
-        liveAudioFrame = msg.payload;
-        liveAudioTimestamp = performance.now();
-      }
-    });
-    port.onDisconnect.addListener(() => {
-      setTimeout(connectVisualizerPort, 1000);
-    });
-  } catch {
-    // Ignore if extension context unavailable
-  }
-}
-
 function startVisualizerLoop() {
-  connectVisualizerPort();
   let energy = 0;
   const smoothBands = new Array(VIZ_BAR_COUNT).fill(0);
 
   function frame(nowMs) {
     const isPlaying = Boolean(latestMusicState?.isPlaying && latestMusicState?.hasTrack);
     const mode = settings.visualizerMode || "pulse";
-    const hasFreshAudio = isPlaying && liveAudioFrame && nowMs - liveAudioTimestamp < 300;
+    const t = nowMs * 0.001;
 
     let targetEnergy = 0;
-    if (hasFreshAudio && mode !== "off") {
-      // Emphasize bass punch for beat detection
-      targetEnergy = Math.min(1, liveAudioFrame.bass * 0.85 + liveAudioFrame.energy * 0.35);
+    if (isPlaying && mode !== "off") {
+      const kick = Math.pow(Math.max(0, Math.sin(t * 6.0)), 4);
+      const swell = 0.5 + 0.5 * Math.sin(t * 1.9);
+      targetEnergy = 0.25 + kick * 0.55 + swell * 0.2;
     }
 
-    // Fast attack on bass hits, smooth release
-    const rate = targetEnergy > energy ? 0.45 : 0.14;
-    energy += (targetEnergy - energy) * rate;
+    energy += (targetEnergy - energy) * (targetEnergy > energy ? 0.35 : 0.12);
 
     if (mode === "off" || energy < 0.005) {
       document.documentElement.style.setProperty("--beat-scale", "1.06");
@@ -955,11 +933,11 @@ function startVisualizerLoop() {
       document.documentElement.style.setProperty("--beat-blur-extra", "0px");
       document.documentElement.style.setProperty("--beat-glow", "0px");
     } else {
-      const scale = 1.06 + energy * 0.09;
-      const bright = 0.84 + energy * 0.24;
-      const sat = 1.18 + energy * 0.35;
-      const blurExtra = energy * 8;
-      const glow = energy * 16;
+      const scale = 1.06 + energy * 0.07;
+      const bright = 0.85 + energy * 0.18;
+      const sat = 1.18 + energy * 0.28;
+      const blurExtra = energy * 6;
+      const glow = energy * 14;
 
       document.documentElement.style.setProperty("--beat-scale", scale.toFixed(4));
       document.documentElement.style.setProperty("--beat-bright", bright.toFixed(3));
@@ -970,11 +948,12 @@ function startVisualizerLoop() {
 
     if (mode === "bars") {
       for (let i = 0; i < vizBars.length; i++) {
-        const targetBand = hasFreshAudio ? (liveAudioFrame.bands?.[i] || 0) : 0;
-        const bRate = targetBand > smoothBands[i] ? 0.5 : 0.18;
-        smoothBands[i] += (targetBand - smoothBands[i]) * bRate;
+        const targetBand = isPlaying
+          ? Math.max(0.1, Math.min(1, 0.45 + 0.35 * Math.sin(t * 6.8 + i * 0.95) + 0.2 * Math.cos(t * 10.4 - i * 1.3)))
+          : 0;
+        smoothBands[i] += (targetBand - smoothBands[i]) * 0.25;
 
-        const h = Math.max(4, Math.min(20, 4 + smoothBands[i] * 18));
+        const h = Math.max(4, Math.min(20, 4 + smoothBands[i] * 16));
         vizBars[i].style.height = `${h.toFixed(1)}px`;
         vizBars[i].style.opacity = (0.4 + smoothBands[i] * 0.6).toFixed(2);
       }
