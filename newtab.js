@@ -94,6 +94,8 @@ const DEFAULT_SETTINGS = {
   showMusicPill: true,
   syncAlbumBg: true,
   visualizerMode: "off",
+  musicStyle: "pill",
+  musicScale: 1,
   clockSizeVh: 46,
   bgBlurPx: 11,
   customBg: "",
@@ -175,6 +177,9 @@ const customizeBtn = document.getElementById("customize-btn");
 const customizeBar = document.getElementById("customize-bar");
 const fontSelect = document.getElementById("font-select");
 const importFontInput = document.getElementById("import-font-input");
+const customizeClockSize = document.getElementById("customize-clock-size");
+const customizeMusicScale = document.getElementById("customize-music-scale");
+const musicStyleSelect = document.getElementById("music-style-select");
 const resetLayoutBtn = document.getElementById("reset-layout-btn");
 const doneCustomizeBtn = document.getElementById("done-customize-btn");
 
@@ -218,11 +223,16 @@ function applySettings() {
     defaultLogoImg?.classList.remove("hidden");
   }
 
-  // Music pill visibility
+  // Music pill visibility & style
   musicPill.classList.toggle("hidden", !settings.showMusicPill);
+  musicPill.classList.remove("style-vinyl", "style-cover", "style-card");
+  if (settings.musicStyle && settings.musicStyle !== "pill") {
+    musicPill.classList.add(`style-${settings.musicStyle}`);
+  }
 
-  // Clock size & background blur CSS variables
+  // Clock size, music scale & background blur CSS variables
   document.documentElement.style.setProperty("--clock-size", `${settings.clockSizeVh}vh`);
+  document.documentElement.style.setProperty("--music-scale", String(settings.musicScale ?? 1));
   document.documentElement.style.setProperty("--bg-blur", `${settings.bgBlurPx}px`);
 
   // Custom background
@@ -251,6 +261,9 @@ function applySettings() {
   pillVisualizerEl.classList.toggle("hidden", mode !== "bars");
   bgBlurDrift.classList.toggle("hidden", mode !== "drift");
   settingClockSize.value = settings.clockSizeVh;
+  customizeClockSize.value = settings.clockSizeVh;
+  customizeMusicScale.value = settings.musicScale ?? 1;
+  musicStyleSelect.value = settings.musicStyle || "pill";
   clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
   settingBgBlur.value = settings.bgBlurPx;
   bgBlurVal.textContent = `${settings.bgBlurPx}px`;
@@ -366,6 +379,7 @@ function renderMusicState(state) {
 
   if (!state || !state.hasTrack) {
     musicPill.classList.add("is-idle");
+    musicPill.classList.remove("is-playing");
     musicTitle.textContent = "Not Playing";
     musicArtist.textContent = "YouTube Music";
     musicArt.classList.remove("has-src");
@@ -378,6 +392,7 @@ function renderMusicState(state) {
   }
 
   musicPill.classList.remove("is-idle");
+  musicPill.classList.toggle("is-playing", Boolean(state.isPlaying));
   musicTitle.textContent = state.title || "Unknown Track";
   musicArtist.textContent = state.artist || "YouTube Music";
 
@@ -700,6 +715,9 @@ function enableCustomizeDrag(el, posKey) {
     el.classList.remove("is-dragging");
     if (hasDragged) {
       saveSettings();
+    } else if (el === musicPill && isCustomizing) {
+      musicPill.classList.toggle("is-selected");
+      musicStyleSelect.focus();
     }
   };
 
@@ -714,10 +732,31 @@ function setCustomizeMode(active) {
   isCustomizing = active;
   document.body.classList.toggle("is-customizing", active);
   customizeBar.classList.toggle("hidden", !active);
+  if (!active) {
+    musicPill.classList.remove("is-selected");
+  }
 }
 
 customizeBtn.addEventListener("click", () => setCustomizeMode(!isCustomizing));
 doneCustomizeBtn.addEventListener("click", () => setCustomizeMode(false));
+
+customizeClockSize.addEventListener("input", () => {
+  settings.clockSizeVh = Number(customizeClockSize.value);
+  saveSettings();
+  applySettings();
+});
+
+customizeMusicScale.addEventListener("input", () => {
+  settings.musicScale = Number(customizeMusicScale.value);
+  saveSettings();
+  applySettings();
+});
+
+musicStyleSelect.addEventListener("change", () => {
+  settings.musicStyle = musicStyleSelect.value;
+  saveSettings();
+  applySettings();
+});
 
 fontSelect.addEventListener("change", () => {
   settings.clockFont = fontSelect.value;

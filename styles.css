@@ -16,6 +16,7 @@
   --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   --clock-font: "Esperano", var(--font-system);
   --clock-size: 46vh;
+  --music-scale: 1;
   --bg-blur: 11px;
   --beat-scale: 1.06;
   --beat-bright: 0.88;
@@ -261,7 +262,134 @@ body {
   align-items: center;
   gap: 11px;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+  transform: scale(var(--music-scale, 1));
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-radius 0.25s ease;
+}
+
+/* ---------- Music Player Design Variants ---------- */
+/* 1. Vinyl Record */
+.music-pill.style-vinyl {
+  width: 138px;
+  height: 138px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 100%),
+    repeating-radial-gradient(circle at center, #121216 0px, #121216 3px, #1e1e26 4.5px, #121216 6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.music-pill.style-vinyl .pill-art-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+}
+
+.music-pill.style-vinyl .pill-art-btn::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(15, 16, 20, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.music-pill.style-vinyl.is-playing .pill-art-btn {
+  animation: vinylSpin 9s linear infinite;
+}
+
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.music-pill.style-vinyl .pill-meta,
+.music-pill.style-vinyl .pill-visualizer,
+.music-pill.style-vinyl .pill-progress {
+  display: none;
+}
+
+.music-pill.style-vinyl .pill-controls {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(10, 10, 14, 0.58);
+  backdrop-filter: blur(6px);
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.music-pill.style-vinyl:hover .pill-controls {
+  opacity: 1;
+}
+
+/* 2. Artwork Only */
+.music-pill.style-cover {
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  border-radius: 22px;
+}
+
+.music-pill.style-cover .pill-art-btn {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.music-pill.style-cover .pill-meta,
+.music-pill.style-cover .pill-visualizer,
+.music-pill.style-cover .pill-progress {
+  display: none;
+}
+
+.music-pill.style-cover .pill-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.music-pill.style-cover:hover .pill-controls {
+  opacity: 1;
+}
+
+/* 3. Glass Card */
+.music-pill.style-card {
+  width: 210px;
+  height: auto;
+  padding: 14px 14px 12px;
+  border-radius: 22px;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+}
+
+.music-pill.style-card .pill-art-btn {
+  width: 112px;
+  height: 112px;
+  border-radius: 14px;
+}
+
+.music-pill.style-card .pill-meta {
+  width: 100%;
+  align-items: center;
+}
+
+.music-pill.style-card .pill-controls {
+  gap: 8px;
 }
 
 .music-pill:hover {
@@ -819,9 +947,24 @@ body.is-customizing .clock-group {
 
 .music-pill.is-custom-pos {
   position: fixed;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(var(--music-scale, 1));
   z-index: 12;
   margin: 0;
+}
+
+body.is-customizing .music-pill.is-selected {
+  outline: 2px solid rgba(125, 211, 252, 0.85);
+  outline-offset: 5px;
+}
+
+.customize-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mini-slider {
+  width: 68px;
 }
 
 body.is-customizing .music-pill {
