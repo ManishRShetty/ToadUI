@@ -18,8 +18,8 @@
   <!-- Minimal Top Chrome: Logo Left, Pencil + Gear Right -->
   <header class="top-bar">
     <div id="brand-logo" class="brand-logo" aria-label="ToadUI">
-      <img id="custom-logo-img" class="custom-logo-img hidden" alt="Logo" />
-      <span id="default-logo-text" class="chrome-badge">ToadUI</span>
+      <img id="custom-logo-img" class="brand-logo-img hidden" alt="Custom Logo" />
+      <img id="default-logo-img" class="brand-logo-img" src="icons/SVG/logologo.svg" alt="ToadUI" />
     </div>
 
     <div class="top-actions">
@@ -146,8 +146,18 @@
           <input id="mood-name-input" type="text" placeholder="e.g. Late Night Study" maxlength="18" required />
         </label>
         <label class="field">
-          <span>Icon (Emoji)</span>
-          <input id="mood-icon-input" type="text" placeholder="✨" maxlength="4" value="✨" required />
+          <span>Icon</span>
+          <select id="mood-icon-input" class="customize-select">
+            <option value="sparkles">Sparkles</option>
+            <option value="code">Code</option>
+            <option value="film">Movies</option>
+            <option value="trophy">Sports</option>
+            <option value="headphones">Music</option>
+            <option value="coffee">Coffee</option>
+            <option value="gamepad">Gaming</option>
+            <option value="book">Study</option>
+            <option value="moon">Night</option>
+          </select>
         </label>
         <label class="field">
           <span>Theme Tint Color</span>

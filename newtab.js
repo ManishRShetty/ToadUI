@@ -1,8 +1,21 @@
+const MOOD_ICONS = {
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>',
+  sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>',
+  coffee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>',
+  gamepad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+};
+
 const DEFAULT_MOODS = [
   {
     id: "default",
     name: "Default",
-    icon: "🌊",
+    icon: "compass",
     tint: "",
     isCustom: false,
     apps: [
@@ -17,7 +30,7 @@ const DEFAULT_MOODS = [
   {
     id: "coding",
     name: "Coding",
-    icon: "💻",
+    icon: "code",
     tint: "#3b82f6",
     isCustom: false,
     apps: [
@@ -32,7 +45,7 @@ const DEFAULT_MOODS = [
   {
     id: "entertainment",
     name: "Movies",
-    icon: "🎬",
+    icon: "film",
     tint: "#e11d48",
     isCustom: false,
     apps: [
@@ -47,7 +60,7 @@ const DEFAULT_MOODS = [
   {
     id: "football",
     name: "Football",
-    icon: "⚽",
+    icon: "trophy",
     tint: "#10b981",
     isCustom: false,
     apps: [
@@ -61,7 +74,7 @@ const DEFAULT_MOODS = [
   {
     id: "music",
     name: "Music",
-    icon: "🎧",
+    icon: "headphones",
     tint: "#8b5cf6",
     isCustom: false,
     apps: [
@@ -90,7 +103,7 @@ const DEFAULT_SETTINGS = {
   clockPos: null,
 };
 
-const LOCAL_MOODS_KEY = "toadui_moods_v2";
+const LOCAL_MOODS_KEY = "toadui_moods_v3";
 const LOCAL_ACTIVE_MOOD_KEY = "toadui_active_mood_v1";
 const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
 const STORAGE_KEYS = { YTM: "ytmState" };
@@ -98,7 +111,7 @@ const STORAGE_KEYS = { YTM: "ytmState" };
 // DOM Elements
 const brandLogo = document.getElementById("brand-logo");
 const customLogoImg = document.getElementById("custom-logo-img");
-const defaultLogoText = document.getElementById("default-logo-text");
+const defaultLogoImg = document.getElementById("default-logo-img");
 
 const clockGroup = document.getElementById("clock-group");
 const clockDisplay = document.getElementById("clock-display");
@@ -195,10 +208,10 @@ function applySettings() {
   if (settings.customLogo) {
     customLogoImg.src = settings.customLogo;
     customLogoImg.classList.remove("hidden");
-    defaultLogoText.classList.add("hidden");
+    defaultLogoImg.classList.add("hidden");
   } else {
     customLogoImg.classList.add("hidden");
-    defaultLogoText.classList.remove("hidden");
+    defaultLogoImg.classList.remove("hidden");
   }
 
   // Music pill visibility
@@ -445,7 +458,7 @@ function renderMoodBar() {
     btn.className = `mood-chip${mood.id === activeMoodId ? " is-active" : ""}${mood.isCustom ? " is-custom" : ""}`;
     btn.title = mood.name;
     btn.setAttribute("aria-label", mood.name);
-    btn.innerHTML = `<span>${mood.icon}</span>`;
+    btn.innerHTML = MOOD_ICONS[mood.icon] || MOOD_ICONS.sparkles;
 
     if (mood.isCustom) {
       const del = document.createElement("span");
@@ -744,7 +757,7 @@ addAppForm.addEventListener("submit", (e) => {
 /* ---------- Add Custom Mood Modal ---------- */
 addMoodBtn.addEventListener("click", () => {
   addMoodForm.reset();
-  moodIconInput.value = "✨";
+  moodIconInput.value = "sparkles";
   moodColorInput.value = "#3b82f6";
   addMoodModal.classList.remove("hidden");
   moodNameInput.focus();
@@ -758,7 +771,7 @@ addMoodModal.addEventListener("click", (e) => {
 addMoodForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const name = moodNameInput.value.trim();
-  const icon = moodIconInput.value.trim() || "✨";
+  const icon = moodIconInput.value || "sparkles";
   const tint = moodColorInput.value;
   if (!name) return;
 
