@@ -1,4 +1,28 @@
 const STORAGE_KEY = "ytmState";
+const visualizerPorts = new Set();
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === "visualizer") {
+    visualizerPorts.add(port);
+    port.onDisconnect.addListener(() => {
+      visualizerPorts.delete(port);
+    });
+    return;
+  }
+
+  if (port.name === "ytm-audio") {
+    port.onMessage.addListener((msg) => {
+      if (!msg || msg.type !== "AUDIO_FRAME") return;
+      for (const vPort of visualizerPorts) {
+        try {
+          vPort.postMessage(msg);
+        } catch {
+          visualizerPorts.delete(vPort);
+        }
+      }
+    });
+  }
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return;
@@ -24,7 +48,6 @@ chrome.tabs.onRemoved.addListener(async (closedTabId) => {
   const data = await chrome.storage.local.get(STORAGE_KEY);
   const current = data[STORAGE_KEY];
   if (current && current.tabId === closedTabId) {
-    // Check if another YouTube Music tab is still open
     const tabs = await chrome.tabs.query({ url: "https://music.youtube.com/*" });
     if (tabs.length === 0) {
       await chrome.storage.local.remove(STORAGE_KEY);

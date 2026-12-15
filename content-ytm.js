@@ -1,9 +1,118 @@
 (() => {
   let lastSignature = "";
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  const hookedVideos = new WeakSet();
+  let audioPort = null;
+
+  function getAudioPort() {
+    if (audioPort) return audioPort;
+    try {
+      audioPort = chrome.runtime.connect({ name: "ytm-audio" });
+      audioPort.onDisconnect.addListener(() => {
+        audioPort = null;
+      });
+    } catch {
+      audioPort = null;
+    }
+    return audioPort;
+  }
+
+  function ensureAudioAnalyser() {
+    const video = document.querySelector("video");
+    if (!video) return false;
+
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      audioCtx = new Ctx();
+    }
+
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+
+    if (!hookedVideos.has(video)) {
+      try {
+        const source = audioCtx.createMediaElementSource(video);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.72;
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        hookedVideos.add(video);
+      } catch (err) {
+        // Fallback if video element cannot be hooked
+        return false;
+      }
+    }
+
+    return Boolean(analyser && freqData);
+  }
+
+  function sampleAudioFrame() {
+    const video = document.querySelector("video");
+    if (!video || video.paused || video.ended) return;
+    if (!ensureAudioAnalyser()) return;
+
+    analyser.getByteFrequencyData(freqData);
+
+    // Compute bass (0-4), mid (5-20), treble (21-48)
+    let bassSum = 0;
+    for (let i = 0; i <= 4; i++) bassSum += freqData[i];
+    const bass = bassSum / (5 * 255);
+
+    let midSum = 0;
+    for (let i = 5; i <= 20; i++) midSum += freqData[i];
+    const mid = midSum / (16 * 255);
+
+    let trebleSum = 0;
+    for (let i = 21; i <= 48; i++) trebleSum += freqData[i];
+    const treble = trebleSum / (28 * 255);
+
+    // 8 logarithmic-ish spectrum bands for bar visualizer
+    const bandRanges = [
+      [0, 1],
+      [2, 3],
+      [4, 6],
+      [7, 10],
+      [11, 15],
+      [16, 22],
+      [23, 32],
+      [33, 48],
+    ];
+    const bands = bandRanges.map(([start, end]) => {
+      let sum = 0;
+      for (let i = start; i <= end; i++) sum += freqData[i];
+      return Number((sum / ((end - start + 1) * 255)).toFixed(3));
+    });
+
+    const energy = bass * 0.6 + mid * 0.3 + treble * 0.1;
+    if (energy <= 0.001) return;
+
+    const port = getAudioPort();
+    if (port) {
+      try {
+        port.postMessage({
+          type: "AUDIO_FRAME",
+          payload: {
+            bass: Number(bass.toFixed(3)),
+            mid: Number(mid.toFixed(3)),
+            treble: Number(treble.toFixed(3)),
+            energy: Number(energy.toFixed(3)),
+            bands,
+          },
+        });
+      } catch {
+        audioPort = null;
+      }
+    }
+  }
 
   function upgradeArtworkUrl(url) {
     if (!url) return "";
-    // Upgrade Google/YouTube Music thumbnail dimensions for crisp blurred backgrounds
     if (url.includes("googleusercontent.com") || url.includes("ggpht.com")) {
       return url
         .replace(/=w\d+-h\d+[^&?]*/g, "=w800-h800-l90-rj")
@@ -27,7 +136,6 @@
 
     let artist = (mediaMeta?.artist || "").trim();
     if (!artist && bylineEl) {
-      // Byline often looks like "Artist • Album • Year"
       const rawByline = bylineEl.textContent.replace(/\s+/g, " ").trim();
       artist = rawByline.split("•")[0]?.trim() || rawByline;
     }
@@ -122,5 +230,6 @@
   }
 
   setInterval(() => publishState(false), 1500);
+  setInterval(sampleAudioFrame, 33);
   publishState(true);
 })();
