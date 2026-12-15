@@ -92,7 +92,7 @@ const DEFAULT_SETTINGS = {
   showLogo: true,
   customLogo: "",
   showMusicPill: true,
-  showWeather: true,
+  showWeather: false,
   syncAlbumBg: true,
   visualizerMode: "off",
   musicStyle: "pill",
