@@ -109,6 +109,7 @@ const DEFAULT_SETTINGS = {
 const LOCAL_MOODS_KEY = "toadui_moods_v3";
 const LOCAL_ACTIVE_MOOD_KEY = "toadui_active_mood_v1";
 const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
+const LOCAL_WIDGETS_KEY = "toadui_widgets_v1";
 const STORAGE_KEYS = { YTM: "ytmState" };
 
 // DOM Elements
@@ -183,6 +184,27 @@ const musicStyleSelect = document.getElementById("music-style-select");
 const resetLayoutBtn = document.getElementById("reset-layout-btn");
 const doneCustomizeBtn = document.getElementById("done-customize-btn");
 
+// Custom Widgets DOM
+const customWidgetsEl = document.getElementById("custom-widgets");
+const addTextBtn = document.getElementById("add-text-btn");
+const addTextModal = document.getElementById("add-text-modal");
+const addTextForm = document.getElementById("add-text-form");
+const cancelTextBtn = document.getElementById("cancel-text-btn");
+const customTextInput = document.getElementById("custom-text-input");
+const customTextSize = document.getElementById("custom-text-size");
+const customTextSizeVal = document.getElementById("custom-text-size-val");
+const customTextColor = document.getElementById("custom-text-color");
+
+const addImageBtn = document.getElementById("add-image-btn");
+const addImageModal = document.getElementById("add-image-modal");
+const addImageForm = document.getElementById("add-image-form");
+const cancelImageBtn = document.getElementById("cancel-image-btn");
+const customImageUrl = document.getElementById("custom-image-url");
+const customImageFile = document.getElementById("custom-image-file");
+const customImageFileLabel = document.getElementById("custom-image-file-label");
+const customImageSize = document.getElementById("custom-image-size");
+const customImageSizeVal = document.getElementById("custom-image-size-val");
+
 let isCustomizing = false;
 let loadedCustomFontUrl = "";
 let activeBgLayer = "A";
@@ -190,6 +212,8 @@ let currentArtworkUrl = "";
 let latestMusicState = null;
 let settings = loadSettings();
 let moods = loadMoods();
+let widgets = loadWidgets();
+let pendingImageDataUrl = "";
 let activeMoodId = localStorage.getItem(LOCAL_ACTIVE_MOOD_KEY) || moods[0].id;
 
 /* ---------- Settings Persistence & Application ---------- */
@@ -1010,10 +1034,209 @@ function startVisualizerLoop() {
   requestAnimationFrame(frame);
 }
 
+/* ---------- Custom Text & Image Widgets ---------- */
+function loadWidgets() {
+  try {
+    const raw = localStorage.getItem(LOCAL_WIDGETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveWidgets() {
+  try {
+    localStorage.setItem(LOCAL_WIDGETS_KEY, JSON.stringify(widgets));
+  } catch (err) {
+    console.warn("Could not save widgets to localStorage:", err);
+  }
+}
+
+function attachWidgetDrag(el, widget) {
+  let isPointerDown = false;
+  let hasDragged = false;
+  let startX = 0;
+  let startY = 0;
+  let initX = widget.x;
+  let initY = widget.y;
+
+  el.addEventListener("pointerdown", (e) => {
+    if (!isCustomizing || e.button !== 0 || e.target.closest(".widget-remove-btn")) return;
+    isPointerDown = true;
+    hasDragged = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    initX = widget.x;
+    initY = widget.y;
+    el.setPointerCapture(e.pointerId);
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (!isPointerDown) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!hasDragged && Math.hypot(dx, dy) > 4) {
+      hasDragged = true;
+      el.classList.add("is-dragging");
+    }
+    if (hasDragged) {
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      widget.x = clamp(initX + (dx / vw) * 100, 4, 96);
+      widget.y = clamp(initY + (dy / vh) * 100, 5, 95);
+      el.style.left = `${widget.x}%`;
+      el.style.top = `${widget.y}%`;
+    }
+  });
+
+  const endDrag = (e) => {
+    if (!isPointerDown) return;
+    isPointerDown = false;
+    if (el.hasPointerCapture(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    el.classList.remove("is-dragging");
+    if (hasDragged) saveWidgets();
+  };
+
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+}
+
+function renderWidgets() {
+  customWidgetsEl.innerHTML = "";
+  widgets.forEach((widget, idx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "custom-widget";
+    wrap.style.left = `${widget.x}%`;
+    wrap.style.top = `${widget.y}%`;
+
+    if (widget.type === "text") {
+      const textEl = document.createElement("div");
+      textEl.className = "custom-text-widget";
+      textEl.textContent = widget.text || "";
+      textEl.style.fontSize = `${widget.fontSize || 28}px`;
+      textEl.style.color = widget.color || "#ffffff";
+      wrap.appendChild(textEl);
+    } else if (widget.type === "image") {
+      const imgEl = document.createElement("img");
+      imgEl.className = "custom-image-widget";
+      imgEl.src = widget.src;
+      imgEl.alt = "";
+      imgEl.draggable = false;
+      imgEl.style.width = `${widget.width || 160}px`;
+      wrap.appendChild(imgEl);
+    }
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "widget-remove-btn";
+    delBtn.title = "Remove";
+    delBtn.textContent = "×";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      widgets.splice(idx, 1);
+      saveWidgets();
+      renderWidgets();
+    });
+    wrap.appendChild(delBtn);
+
+    attachWidgetDrag(wrap, widget);
+    customWidgetsEl.appendChild(wrap);
+  });
+}
+
+addTextBtn.addEventListener("click", () => {
+  addTextForm.reset();
+  customTextSize.value = 28;
+  customTextSizeVal.textContent = "28px";
+  customTextColor.value = "#ffffff";
+  addTextModal.classList.remove("hidden");
+  customTextInput.focus();
+});
+
+cancelTextBtn.addEventListener("click", () => addTextModal.classList.add("hidden"));
+addTextModal.addEventListener("click", (e) => {
+  if (e.target === addTextModal) addTextModal.classList.add("hidden");
+});
+
+customTextSize.addEventListener("input", () => {
+  customTextSizeVal.textContent = `${customTextSize.value}px`;
+});
+
+addTextForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = customTextInput.value.trim();
+  if (!text) return;
+  widgets.push({
+    id: `txt-${Date.now()}`,
+    type: "text",
+    text,
+    fontSize: Number(customTextSize.value) || 28,
+    color: customTextColor.value || "#ffffff",
+    x: 50,
+    y: 22,
+  });
+  saveWidgets();
+  renderWidgets();
+  addTextModal.classList.add("hidden");
+});
+
+addImageBtn.addEventListener("click", () => {
+  addImageForm.reset();
+  pendingImageDataUrl = "";
+  customImageFileLabel.textContent = "Choose Image File";
+  customImageSize.value = 160;
+  customImageSizeVal.textContent = "160px";
+  addImageModal.classList.remove("hidden");
+});
+
+cancelImageBtn.addEventListener("click", () => addImageModal.classList.add("hidden"));
+addImageModal.addEventListener("click", (e) => {
+  if (e.target === addImageModal) addImageModal.classList.add("hidden");
+});
+
+customImageSize.addEventListener("input", () => {
+  customImageSizeVal.textContent = `${customImageSize.value}px`;
+});
+
+customImageFile.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  customImageFileLabel.textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === "string") {
+      pendingImageDataUrl = reader.result;
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+addImageForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const src = pendingImageDataUrl || customImageUrl.value.trim();
+  if (!src) return;
+  widgets.push({
+    id: `img-${Date.now()}`,
+    type: "image",
+    src,
+    width: Number(customImageSize.value) || 160,
+    x: 20,
+    y: 50,
+  });
+  saveWidgets();
+  renderWidgets();
+  addImageModal.classList.add("hidden");
+});
+
 /* ---------- Initialization & Live Sync ---------- */
 async function init() {
   applySettings();
   selectMood(activeMoodId);
+  renderWidgets();
   startVisualizerLoop();
 
   updateClock();

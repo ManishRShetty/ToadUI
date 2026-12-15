@@ -98,6 +98,9 @@
     </section>
   </main>
 
+  <!-- Freely Draggable Custom Widgets (Text & Images) Layer -->
+  <div id="custom-widgets" class="custom-widgets" aria-label="Custom Widgets"></div>
+
   <!-- Freely Draggable Desktop App Icons Layer -->
   <div id="desktop-apps" class="desktop-apps" aria-label="Desktop Apps"></div>
 
@@ -149,6 +152,8 @@
 
     <div class="customize-group">
       <button type="button" id="add-app-btn" class="modal-btn">+ Add App</button>
+      <button type="button" id="add-text-btn" class="modal-btn">+ Add Text</button>
+      <button type="button" id="add-image-btn" class="modal-btn">+ Add Image</button>
       <button type="button" id="add-mood-btn" class="modal-btn">+ New Mood</button>
       <button type="button" id="reset-layout-btn" class="modal-btn">Reset Layout</button>
       <button type="button" id="done-customize-btn" class="modal-btn modal-btn-primary">Done</button>
@@ -207,6 +212,59 @@
         <div class="modal-actions">
           <button type="button" id="cancel-mood-btn" class="modal-btn">Cancel</button>
           <button type="submit" class="modal-btn modal-btn-primary">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Custom Text Modal -->
+  <div id="add-text-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="text-modal-title">
+    <div class="modal-card apple-glass">
+      <h2 id="text-modal-title" class="modal-title">Add Custom Text</h2>
+      <form id="add-text-form" class="modal-form">
+        <label class="field">
+          <span>Text</span>
+          <input id="custom-text-input" type="text" placeholder="e.g. Stay focused." maxlength="80" required />
+        </label>
+        <label class="field">
+          <span>Font Size (<span id="custom-text-size-val">28px</span>)</span>
+          <input id="custom-text-size" type="range" min="14" max="72" step="1" value="28" class="apple-slider" />
+        </label>
+        <label class="field">
+          <span>Color</span>
+          <input id="custom-text-color" type="color" value="#ffffff" class="color-picker-input" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-text-btn" class="modal-btn">Cancel</button>
+          <button type="submit" class="modal-btn modal-btn-primary">Add Text</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Custom Image / PNG Modal -->
+  <div id="add-image-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="image-modal-title">
+    <div class="modal-card apple-glass">
+      <h2 id="image-modal-title" class="modal-title">Add Custom Image / PNG</h2>
+      <form id="add-image-form" class="modal-form">
+        <label class="field">
+          <span>Image URL (optional if uploading)</span>
+          <input id="custom-image-url" type="text" placeholder="https://..." />
+        </label>
+        <div class="field">
+          <span>Or Upload File (PNG, JPG, SVG, WebP)</span>
+          <label class="modal-btn file-upload-btn">
+            <span id="custom-image-file-label">Choose Image File</span>
+            <input id="custom-image-file" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Width (<span id="custom-image-size-val">160px</span>)</span>
+          <input id="custom-image-size" type="range" min="48" max="480" step="4" value="160" class="apple-slider" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-image-btn" class="modal-btn">Cancel</button>
+          <button type="submit" class="modal-btn modal-btn-primary">Add Image</button>
         </div>
       </form>
     </div>
