@@ -1,15 +1,15 @@
 const DEFAULT_APPS = [
-  { name: "YT Music", url: "https://music.youtube.com" },
-  { name: "YouTube", url: "https://www.youtube.com" },
-  { name: "Gmail", url: "https://mail.google.com" },
-  { name: "GitHub", url: "https://github.com" },
-  { name: "Drive", url: "https://drive.google.com" },
-  { name: "Gemini", url: "https://gemini.google.com" },
+  { id: "ytmusic", name: "YT Music", url: "https://music.youtube.com", x: 30, y: 72 },
+  { id: "youtube", name: "YouTube", url: "https://www.youtube.com", x: 38, y: 72 },
+  { id: "gmail", name: "Gmail", url: "https://mail.google.com", x: 46, y: 72 },
+  { id: "github", name: "GitHub", url: "https://github.com", x: 54, y: 72 },
+  { id: "drive", name: "Drive", url: "https://drive.google.com", x: 62, y: 72 },
+  { id: "gemini", name: "Gemini", url: "https://gemini.google.com", x: 70, y: 72 },
 ];
 
+const LOCAL_APPS_KEY = "toadui_apps_v2";
 const STORAGE_KEYS = {
   YTM: "ytmState",
-  APPS: "toaduiApps",
   CLOCK_24H: "toaduiClock24h",
 };
 
@@ -21,8 +21,7 @@ const clockFormatBtn = document.getElementById("clock-format-btn");
 const bgLayerA = document.getElementById("bg-layer-a");
 const bgLayerB = document.getElementById("bg-layer-b");
 
-const musicCard = document.getElementById("music-card");
-const musicStatusText = document.getElementById("music-status-text");
+const musicPill = document.getElementById("music-pill");
 const musicArt = document.getElementById("music-art");
 const musicTitle = document.getElementById("music-title");
 const musicArtist = document.getElementById("music-artist");
@@ -30,7 +29,7 @@ const musicProgressBar = document.getElementById("music-progress-bar");
 const iconPlay = document.getElementById("icon-play");
 const iconPause = document.getElementById("icon-pause");
 
-const appsListEl = document.getElementById("apps-list");
+const desktopAppsEl = document.getElementById("desktop-apps");
 const addAppBtn = document.getElementById("add-app-btn");
 const addAppModal = document.getElementById("add-app-modal");
 const addAppForm = document.getElementById("add-app-form");
@@ -41,7 +40,7 @@ const appUrlInput = document.getElementById("app-url-input");
 let use24Hour = true;
 let activeBgLayer = "A";
 let currentArtworkUrl = "";
-let apps = [...DEFAULT_APPS];
+let apps = loadAppsFromLocalStorage();
 
 /* ---------- Clock & Date ---------- */
 function updateClock() {
@@ -54,12 +53,11 @@ function updateClock() {
   const mm = String(now.getMinutes()).padStart(2, "0");
   clockDisplay.textContent = `${hh}:${mm}`;
 
-  const dateText = now.toLocaleDateString(undefined, {
+  dateDisplay.textContent = now.toLocaleDateString(undefined, {
     weekday: "long",
     month: "short",
     day: "numeric",
   });
-  dateDisplay.textContent = dateText.toUpperCase();
 }
 
 clockFormatBtn.addEventListener("click", async () => {
@@ -69,7 +67,7 @@ clockFormatBtn.addEventListener("click", async () => {
   await chrome.storage.local.set({ [STORAGE_KEYS.CLOCK_24H]: use24Hour });
 });
 
-/* ---------- Blurred Album Art Background Crossfade ---------- */
+/* ---------- Wallpaper Crossfade ---------- */
 function setBackgroundArtwork(url) {
   if (url === currentArtworkUrl) return;
   currentArtworkUrl = url;
@@ -99,14 +97,12 @@ function setBackgroundArtwork(url) {
   preloader.src = url;
 }
 
-/* ---------- YouTube Music State & Controls ---------- */
+/* ---------- Compact Dynamic Island Pill ---------- */
 function renderMusicState(state) {
   if (!state || !state.hasTrack) {
-    musicCard.classList.remove("is-playing");
-    musicCard.classList.add("is-idle");
-    musicStatusText.textContent = "YOUTUBE MUSIC";
-    musicTitle.textContent = "Nothing Playing";
-    musicArtist.textContent = "Play a track on YouTube Music";
+    musicPill.classList.add("is-idle");
+    musicTitle.textContent = "Not Playing";
+    musicArtist.textContent = "YouTube Music";
     musicArt.classList.remove("has-src");
     musicArt.removeAttribute("src");
     musicProgressBar.style.width = "0%";
@@ -116,10 +112,7 @@ function renderMusicState(state) {
     return;
   }
 
-  musicCard.classList.remove("is-idle");
-  musicCard.classList.toggle("is-playing", Boolean(state.isPlaying));
-  musicStatusText.textContent = state.isPlaying ? "NOW PLAYING" : "PAUSED";
-
+  musicPill.classList.remove("is-idle");
   musicTitle.textContent = state.title || "Unknown Track";
   musicArtist.textContent = state.artist || "YouTube Music";
 
@@ -156,7 +149,33 @@ document.getElementById("btn-next").addEventListener("click", () => sendYtmContr
 document.getElementById("btn-prev").addEventListener("click", () => sendYtmControl("PREV"));
 document.getElementById("open-ytm-btn").addEventListener("click", () => sendYtmControl("FOCUS_OR_OPEN"));
 
-/* ---------- Apps Dock ---------- */
+/* ---------- Freely Draggable Desktop App Icons ---------- */
+function loadAppsFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(LOCAL_APPS_KEY);
+    if (!raw) return DEFAULT_APPS.map((app) => ({ ...app }));
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return DEFAULT_APPS.map((app) => ({ ...app }));
+    return parsed.map((app, i) => ({
+      id: app.id || `app-${i}-${Date.now()}`,
+      name: app.name || "App",
+      url: app.url || "https://google.com",
+      x: typeof app.x === "number" ? app.x : 50,
+      y: typeof app.y === "number" ? app.y : 72,
+    }));
+  } catch {
+    return DEFAULT_APPS.map((app) => ({ ...app }));
+  }
+}
+
+function saveAppsToLocalStorage() {
+  localStorage.setItem(LOCAL_APPS_KEY, JSON.stringify(apps));
+}
+
+function clamp(val, min, max) {
+  return Math.min(max, Math.max(min, val));
+}
+
 function getFaviconUrl(siteUrl) {
   try {
     const parsed = new URL(siteUrl);
@@ -166,54 +185,130 @@ function getFaviconUrl(siteUrl) {
   }
 }
 
+function attachDragBehavior(el, app) {
+  let isPointerDown = false;
+  let hasDragged = false;
+  let suppressNextClick = false;
+  let startX = 0;
+  let startY = 0;
+  let initialXPct = app.x;
+  let initialYPct = app.y;
+
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".app-remove-btn")) return;
+    isPointerDown = true;
+    hasDragged = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    initialXPct = app.x;
+    initialYPct = app.y;
+    el.setPointerCapture(e.pointerId);
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (!isPointerDown) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!hasDragged && Math.hypot(dx, dy) > 5) {
+      hasDragged = true;
+      el.classList.add("is-dragging");
+    }
+
+    if (hasDragged) {
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      app.x = clamp(initialXPct + (dx / vw) * 100, 3, 97);
+      app.y = clamp(initialYPct + (dy / vh) * 100, 5, 93);
+      el.style.left = `${app.x}%`;
+      el.style.top = `${app.y}%`;
+    }
+  });
+
+  const endDrag = (e) => {
+    if (!isPointerDown) return;
+    isPointerDown = false;
+    if (el.hasPointerCapture(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    el.classList.remove("is-dragging");
+
+    if (hasDragged) {
+      suppressNextClick = true;
+      saveAppsToLocalStorage();
+      setTimeout(() => {
+        suppressNextClick = false;
+      }, 60);
+    }
+  };
+
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+
+  el.addEventListener("click", (e) => {
+    if (suppressNextClick) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  });
+}
+
 function renderApps() {
-  appsListEl.innerHTML = "";
+  desktopAppsEl.innerHTML = "";
+
   apps.forEach((app, index) => {
     const link = document.createElement("a");
-    link.className = "app-item";
+    link.className = "desktop-app";
     link.href = app.url;
     link.title = app.name;
+    link.draggable = false;
+    link.style.left = `${app.x}%`;
+    link.style.top = `${app.y}%`;
 
-    const iconBox = document.createElement("div");
-    iconBox.className = "app-icon-box";
+    const squircle = document.createElement("div");
+    squircle.className = "app-squircle apple-glass";
 
     const faviconUrl = getFaviconUrl(app.url);
     if (faviconUrl) {
       const img = document.createElement("img");
       img.src = faviconUrl;
       img.alt = "";
+      img.draggable = false;
       img.onerror = () => {
-        iconBox.textContent = (app.name || "?").charAt(0).toUpperCase();
+        img.remove();
+        squircle.textContent = (app.name || "?").charAt(0).toUpperCase();
       };
-      iconBox.appendChild(img);
+      squircle.appendChild(img);
     } else {
-      iconBox.textContent = (app.name || "?").charAt(0).toUpperCase();
+      squircle.textContent = (app.name || "?").charAt(0).toUpperCase();
     }
-
-    const label = document.createElement("span");
-    label.className = "app-label";
-    label.textContent = app.name;
 
     const removeBtn = document.createElement("button");
     removeBtn.className = "app-remove-btn";
     removeBtn.type = "button";
     removeBtn.title = `Remove ${app.name}`;
     removeBtn.textContent = "×";
-    removeBtn.addEventListener("click", async (e) => {
+    removeBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       apps.splice(index, 1);
+      saveAppsToLocalStorage();
       renderApps();
-      await chrome.storage.local.set({ [STORAGE_KEYS.APPS]: apps });
     });
+    squircle.appendChild(removeBtn);
 
-    link.appendChild(iconBox);
+    const label = document.createElement("span");
+    label.className = "app-label";
+    label.textContent = app.name;
+
+    link.appendChild(squircle);
     link.appendChild(label);
-    link.appendChild(removeBtn);
-    appsListEl.appendChild(link);
+    attachDragBehavior(link, app);
+    desktopAppsEl.appendChild(link);
   });
 }
 
+/* ---------- Add App Modal ---------- */
 function openAddModal() {
   addAppForm.reset();
   addAppModal.classList.remove("hidden");
@@ -230,7 +325,7 @@ addAppModal.addEventListener("click", (e) => {
   if (e.target === addAppModal) closeAddModal();
 });
 
-addAppForm.addEventListener("submit", async (e) => {
+addAppForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const name = appNameInput.value.trim();
   let url = appUrlInput.value.trim();
@@ -240,9 +335,16 @@ addAppForm.addEventListener("submit", async (e) => {
     url = `https://${url}`;
   }
 
-  apps.push({ name, url });
+  const offset = (apps.length % 5) * 3;
+  apps.push({
+    id: `app-${Date.now()}`,
+    name,
+    url,
+    x: clamp(50 + offset - 6, 10, 90),
+    y: 82,
+  });
+  saveAppsToLocalStorage();
   renderApps();
-  await chrome.storage.local.set({ [STORAGE_KEYS.APPS]: apps });
   closeAddModal();
 });
 
@@ -250,7 +352,6 @@ addAppForm.addEventListener("submit", async (e) => {
 async function init() {
   const stored = await chrome.storage.local.get([
     STORAGE_KEYS.YTM,
-    STORAGE_KEYS.APPS,
     STORAGE_KEYS.CLOCK_24H,
   ]);
 
@@ -261,21 +362,13 @@ async function init() {
   updateClock();
   setInterval(updateClock, 1000);
 
-  if (Array.isArray(stored[STORAGE_KEYS.APPS])) {
-    apps = stored[STORAGE_KEYS.APPS];
-  }
   renderApps();
-
   renderMusicState(stored[STORAGE_KEYS.YTM] || null);
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (changes[STORAGE_KEYS.YTM]) {
       renderMusicState(changes[STORAGE_KEYS.YTM].newValue || null);
-    }
-    if (changes[STORAGE_KEYS.APPS] && Array.isArray(changes[STORAGE_KEYS.APPS].newValue)) {
-      apps = changes[STORAGE_KEYS.APPS].newValue;
-      renderApps();
     }
   });
 }
