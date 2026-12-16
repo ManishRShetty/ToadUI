@@ -299,19 +299,24 @@ function applySettings() {
   document.documentElement.style.setProperty("--clock-grad-1", settings.clockGrad1 || "#7dd3fc");
   document.documentElement.style.setProperty("--clock-grad-2", settings.clockGrad2 || "#c084fc");
 
-  const cStyle = ["glass", "gradient", "solid"].includes(settings.clockStyle) ? settings.clockStyle : "glass";
+  const cStyle = ["glass", "dynamic", "gradient", "solid"].includes(settings.clockStyle) ? settings.clockStyle : "glass";
   clockDisplay.classList.remove("style-gradient", "style-solid");
-  if (cStyle !== "glass") {
-    clockDisplay.classList.add(`style-${cStyle}`);
+  if (cStyle === "gradient" || cStyle === "dynamic") {
+    clockDisplay.classList.add("style-gradient");
+  } else if (cStyle === "solid") {
+    clockDisplay.classList.add("style-solid");
   }
   if (clockStyleSelect) clockStyleSelect.value = cStyle;
   if (clockColor1) {
-    clockColor1.classList.toggle("hidden", cStyle === "glass");
+    clockColor1.classList.toggle("hidden", cStyle === "glass" || cStyle === "dynamic");
     clockColor1.value = cStyle === "solid" ? (settings.clockColor || "#ffffff") : (settings.clockGrad1 || "#7dd3fc");
   }
   if (clockColor2) {
     clockColor2.classList.toggle("hidden", cStyle !== "gradient");
     clockColor2.value = settings.clockGrad2 || "#c084fc";
+  }
+  if (cStyle === "dynamic") {
+    updateDynamicClockColors();
   }
 
   const transitionMap = {
@@ -561,10 +566,85 @@ function getMountainAssetUrl() {
   return mountainUrl(phase);
 }
 
+let lastDynamicColorSrc = "";
+
+function boostLegibleColor(r, g, b) {
+  // Lift dark colors so clock text stays crisp over dark backgrounds
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const lift = lum < 0.55 ? 0.55 - lum : 0;
+  const nr = Math.round(Math.min(255, r + lift * 210));
+  const ng = Math.round(Math.min(255, g + lift * 210));
+  const nb = Math.round(Math.min(255, b + lift * 210));
+  return `rgb(${nr}, ${ng}, ${nb})`;
+}
+
+function updateDynamicClockColors(explicitUrl = "") {
+  if (settings.clockStyle !== "dynamic") return;
+  const src =
+    explicitUrl ||
+    latestMusicState?.artwork ||
+    (shouldShowMountain() ? getMountainAssetUrl() : "") ||
+    settings.customBg;
+
+  if (!src) {
+    document.documentElement.style.setProperty("--clock-grad-1", "#f8fafc");
+    document.documentElement.style.setProperty("--clock-grad-2", "#cbd5e1");
+    return;
+  }
+  if (src === lastDynamicColorSrc) return;
+  lastDynamicColorSrc = src;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    if (settings.clockStyle !== "dynamic") return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 24;
+      canvas.height = 24;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 24, 24);
+      const pixels = ctx.getImageData(0, 0, 24, 24).data;
+
+      let best1 = { score: -1, r: 226, g: 232, b: 240 };
+      let best2 = { score: -1, r: 148, g: 163, b: 184 };
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i];
+        const g = pixels[i + 1];
+        const b = pixels[i + 2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const sat = max === 0 ? 0 : (max - min) / max;
+        const bright = max / 255;
+        const score = sat * 0.75 + bright * 0.25;
+
+        if (i < pixels.length / 2) {
+          if (score > best1.score) best1 = { score, r, g, b };
+        } else {
+          if (score > best2.score) best2 = { score, r, g, b };
+        }
+      }
+
+      document.documentElement.style.setProperty("--clock-grad-1", boostLegibleColor(best1.r, best1.g, best1.b));
+      document.documentElement.style.setProperty("--clock-grad-2", boostLegibleColor(best2.r, best2.g, best2.b));
+    } catch {
+      document.documentElement.style.setProperty("--clock-grad-1", "#f8fafc");
+      document.documentElement.style.setProperty("--clock-grad-2", "#cbd5e1");
+    }
+  };
+  img.onerror = () => {
+    document.documentElement.style.setProperty("--clock-grad-1", "#f8fafc");
+    document.documentElement.style.setProperty("--clock-grad-2", "#cbd5e1");
+  };
+  img.src = src;
+}
+
 function setBackgroundArtwork(url) {
   const isMountain = shouldShowMountain();
   if (isMountain && settings.mountainTime === "auto") {
     applyMountainAutoBlend();
+    updateDynamicClockColors();
     return;
   }
 
@@ -574,6 +654,7 @@ function setBackgroundArtwork(url) {
   bgLayerB.style.opacity = "";
 
   const effectiveUrl = isMountain ? getMountainAssetUrl() : (settings.syncAlbumBg ? url : "");
+  updateDynamicClockColors(effectiveUrl || url);
   if (effectiveUrl === currentArtworkUrl) return;
   currentArtworkUrl = effectiveUrl;
 
