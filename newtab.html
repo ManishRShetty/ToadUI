@@ -173,6 +173,11 @@
         </div>
       </div>
       <button type="button" id="add-mood-btn" class="modal-btn">+ New Mood</button>
+      <select id="layout-select" class="customize-select" aria-label="Saved Layouts">
+        <option value="">Layouts...</option>
+      </select>
+      <button type="button" id="save-layout-btn" class="modal-btn">Save Layout</button>
+      <button type="button" id="delete-layout-btn" class="modal-btn hidden" title="Delete Selected Layout">Delete</button>
       <button type="button" id="reset-layout-btn" class="modal-btn">Reset Layout</button>
       <button type="button" id="done-customize-btn" class="modal-btn modal-btn-primary">Done</button>
     </div>
@@ -333,6 +338,23 @@
         <div class="modal-actions">
           <button type="button" id="cancel-api-btn" class="modal-btn">Cancel</button>
           <button type="submit" class="modal-btn modal-btn-primary">Add Widget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Save Layout Modal -->
+  <div id="save-layout-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="layout-modal-title">
+    <div class="modal-card apple-glass">
+      <h2 id="layout-modal-title" class="modal-title">Save Layout Preset</h2>
+      <form id="save-layout-form" class="modal-form">
+        <label class="field">
+          <span>Layout Name (existing name will update it)</span>
+          <input id="layout-name-input" type="text" placeholder="e.g. Minimal, Cozy, Work" maxlength="24" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-layout-btn" class="modal-btn">Cancel</button>
+          <button type="submit" class="modal-btn modal-btn-primary">Save</button>
         </div>
       </form>
     </div>

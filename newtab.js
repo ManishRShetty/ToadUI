@@ -120,6 +120,7 @@ const LOCAL_MOODS_KEY = "toadui_moods_v3";
 const LOCAL_ACTIVE_MOOD_KEY = "toadui_active_mood_v1";
 const LOCAL_SETTINGS_KEY = "toadui_settings_v1";
 const LOCAL_WIDGETS_KEY = "toadui_widgets_v1";
+const LOCAL_LAYOUTS_KEY = "toadui_layouts_v1";
 const LOCAL_WEATHER_CACHE_KEY = "toadui_weather_cache_v1";
 const STORAGE_KEYS = { YTM: "ytmState" };
 
@@ -241,6 +242,14 @@ const apiMenuBtn = document.getElementById("api-menu-btn");
 const apiMenuDropdown = document.getElementById("api-menu-dropdown");
 const apiMenuList = document.getElementById("api-menu-list");
 
+const layoutSelect = document.getElementById("layout-select");
+const saveLayoutBtn = document.getElementById("save-layout-btn");
+const deleteLayoutBtn = document.getElementById("delete-layout-btn");
+const saveLayoutModal = document.getElementById("save-layout-modal");
+const saveLayoutForm = document.getElementById("save-layout-form");
+const cancelLayoutBtn = document.getElementById("cancel-layout-btn");
+const layoutNameInput = document.getElementById("layout-name-input");
+
 let isCustomizing = false;
 let loadedCustomFontUrl = "";
 let activeBgLayer = "A";
@@ -249,6 +258,7 @@ let latestMusicState = null;
 let settings = loadSettings();
 let moods = loadMoods();
 let widgets = loadWidgets();
+let layouts = loadLayouts();
 let pendingImageDataUrl = "";
 let activeMoodId = localStorage.getItem(LOCAL_ACTIVE_MOOD_KEY) || moods[0].id;
 
@@ -1225,6 +1235,140 @@ resetLayoutBtn.addEventListener("click", () => {
   applyElementPosition(clockGroup, null);
   applyElementPosition(weatherPill, null);
 });
+
+/* ---------- Saved Layout Presets ---------- */
+function loadLayouts() {
+  try {
+    const raw = localStorage.getItem(LOCAL_LAYOUTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLayouts() {
+  try {
+    localStorage.setItem(LOCAL_LAYOUTS_KEY, JSON.stringify(layouts));
+  } catch (err) {
+    console.warn("Could not save layouts to localStorage:", err);
+  }
+}
+
+function renderLayoutSelect(selectedId = "") {
+  if (!layoutSelect) return;
+  layoutSelect.innerHTML = '<option value="">Layouts...</option>';
+  layouts.forEach((l) => {
+    const opt = document.createElement("option");
+    opt.value = l.id;
+    opt.textContent = l.name;
+    layoutSelect.appendChild(opt);
+  });
+  layoutSelect.value = selectedId;
+  deleteLayoutBtn?.classList.toggle("hidden", !layoutSelect.value);
+}
+
+function captureLayoutSnapshot() {
+  const currentMood = getActiveMood();
+  return {
+    clockPos: settings.clockPos ? { ...settings.clockPos } : null,
+    clockSizeVh: settings.clockSizeVh,
+    clockFont: settings.clockFont,
+    clockStyle: settings.clockStyle,
+    clockColor: settings.clockColor,
+    clockGrad1: settings.clockGrad1,
+    clockGrad2: settings.clockGrad2,
+    musicPos: settings.musicPos ? { ...settings.musicPos } : null,
+    musicStyle: settings.musicStyle,
+    musicScale: settings.musicScale,
+    weatherPos: settings.weatherPos ? { ...settings.weatherPos } : null,
+    apps: structuredClone(currentMood.apps || []),
+    widgets: structuredClone(widgets),
+  };
+}
+
+function applyLayoutSnapshot(snap) {
+  if (!snap) return;
+  settings.clockPos = snap.clockPos ? { ...snap.clockPos } : null;
+  settings.clockSizeVh = snap.clockSizeVh ?? settings.clockSizeVh;
+  settings.clockFont = snap.clockFont ?? settings.clockFont;
+  settings.clockStyle = snap.clockStyle ?? settings.clockStyle;
+  settings.clockColor = snap.clockColor ?? settings.clockColor;
+  settings.clockGrad1 = snap.clockGrad1 ?? settings.clockGrad1;
+  settings.clockGrad2 = snap.clockGrad2 ?? settings.clockGrad2;
+  settings.musicPos = snap.musicPos ? { ...snap.musicPos } : null;
+  settings.musicStyle = snap.musicStyle ?? settings.musicStyle;
+  settings.musicScale = snap.musicScale ?? settings.musicScale;
+  settings.weatherPos = snap.weatherPos ? { ...snap.weatherPos } : null;
+  saveSettings();
+  applySettings();
+
+  if (Array.isArray(snap.apps)) {
+    const currentMood = getActiveMood();
+    currentMood.apps = structuredClone(snap.apps);
+    saveMoods();
+    renderApps();
+  }
+  if (Array.isArray(snap.widgets)) {
+    widgets = structuredClone(snap.widgets);
+    saveWidgets();
+    renderWidgets();
+  }
+}
+
+layoutSelect?.addEventListener("change", () => {
+  const id = layoutSelect.value;
+  deleteLayoutBtn?.classList.toggle("hidden", !id);
+  const found = layouts.find((l) => l.id === id);
+  if (found) applyLayoutSnapshot(found.snapshot);
+});
+
+saveLayoutBtn?.addEventListener("click", () => {
+  const current = layouts.find((l) => l.id === layoutSelect?.value);
+  layoutNameInput.value = current ? current.name : "";
+  saveLayoutModal.classList.remove("hidden");
+  layoutNameInput.focus();
+});
+
+cancelLayoutBtn?.addEventListener("click", () => saveLayoutModal.classList.add("hidden"));
+saveLayoutModal?.addEventListener("click", (e) => {
+  if (e.target === saveLayoutModal) saveLayoutModal.classList.add("hidden");
+});
+
+saveLayoutForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = layoutNameInput.value.trim();
+  if (!name) return;
+
+  const existing = layouts.find((l) => l.name.toLowerCase() === name.toLowerCase());
+  const snapshot = captureLayoutSnapshot();
+  let selectedId = "";
+
+  if (existing) {
+    existing.name = name;
+    existing.snapshot = snapshot;
+    selectedId = existing.id;
+  } else {
+    const created = { id: `layout-${Date.now()}`, name, snapshot };
+    layouts.push(created);
+    selectedId = created.id;
+  }
+
+  saveLayouts();
+  renderLayoutSelect(selectedId);
+  saveLayoutModal.classList.add("hidden");
+});
+
+deleteLayoutBtn?.addEventListener("click", () => {
+  const id = layoutSelect?.value;
+  if (!id) return;
+  layouts = layouts.filter((l) => l.id !== id);
+  saveLayouts();
+  renderLayoutSelect("");
+});
+
+renderLayoutSelect("");
 
 /* ---------- Add App Modal (inside Customize Mode) ---------- */
 addAppBtn.addEventListener("click", () => {
