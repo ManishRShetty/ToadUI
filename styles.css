@@ -256,6 +256,23 @@ body {
   filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.28));
 }
 
+.hero-clock.style-gradient {
+  background: linear-gradient(135deg, var(--clock-grad-1, #7dd3fc) 0%, var(--clock-grad-2, #c084fc) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0;
+}
+
+.hero-clock.style-solid {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--clock-color, #ffffff);
+  color: var(--clock-color, #ffffff);
+  -webkit-text-stroke: 0;
+}
+
 /* ---------- Dynamic Island Compact Music Pill ---------- */
 .music-pill {
   pointer-events: auto;
@@ -1073,6 +1090,27 @@ body.is-customizing .music-pill button {
 .customize-select option {
   background: #16181d;
   color: #ffffff;
+}
+
+.mini-color-picker {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mini-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.mini-color-picker::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
 }
 
 .customize-divider {
