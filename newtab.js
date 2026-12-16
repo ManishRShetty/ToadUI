@@ -104,6 +104,10 @@ const DEFAULT_SETTINGS = {
   bgTransition: "smooth",
   customBg: "",
   clockFont: "esperano",
+  clockStyle: "glass",
+  clockColor: "#ffffff",
+  clockGrad1: "#7dd3fc",
+  clockGrad2: "#c084fc",
   customFontData: "",
   customFontName: "",
   musicPos: null,
@@ -195,6 +199,9 @@ const customizeBtn = document.getElementById("customize-btn");
 const customizeBar = document.getElementById("customize-bar");
 const fontSelect = document.getElementById("font-select");
 const importFontInput = document.getElementById("import-font-input");
+const clockStyleSelect = document.getElementById("clock-style-select");
+const clockColor1 = document.getElementById("clock-color-1");
+const clockColor2 = document.getElementById("clock-color-2");
 const musicStyleSelect = document.getElementById("music-style-select");
 const resetLayoutBtn = document.getElementById("reset-layout-btn");
 const doneCustomizeBtn = document.getElementById("done-customize-btn");
@@ -284,10 +291,28 @@ function applySettings() {
     musicPill.classList.add(`style-${settings.musicStyle}`);
   }
 
-  // Clock size, music scale & background blur CSS variables
+  // Clock size, face style, music scale & background blur CSS variables
   document.documentElement.style.setProperty("--clock-size", `${settings.clockSizeVh}vh`);
   document.documentElement.style.setProperty("--music-scale", String(settings.musicScale ?? 1));
   document.documentElement.style.setProperty("--bg-blur", `${settings.bgBlurPx}px`);
+  document.documentElement.style.setProperty("--clock-color", settings.clockColor || "#ffffff");
+  document.documentElement.style.setProperty("--clock-grad-1", settings.clockGrad1 || "#7dd3fc");
+  document.documentElement.style.setProperty("--clock-grad-2", settings.clockGrad2 || "#c084fc");
+
+  const cStyle = ["glass", "gradient", "solid"].includes(settings.clockStyle) ? settings.clockStyle : "glass";
+  clockDisplay.classList.remove("style-gradient", "style-solid");
+  if (cStyle !== "glass") {
+    clockDisplay.classList.add(`style-${cStyle}`);
+  }
+  if (clockStyleSelect) clockStyleSelect.value = cStyle;
+  if (clockColor1) {
+    clockColor1.classList.toggle("hidden", cStyle === "glass");
+    clockColor1.value = cStyle === "solid" ? (settings.clockColor || "#ffffff") : (settings.clockGrad1 || "#7dd3fc");
+  }
+  if (clockColor2) {
+    clockColor2.classList.toggle("hidden", cStyle !== "gradient");
+    clockColor2.value = settings.clockGrad2 || "#c084fc";
+  }
 
   const transitionMap = {
     smooth: "1s cubic-bezier(0.22, 1, 0.36, 1)",
@@ -977,6 +1002,28 @@ function attachCornerResizeHandles(el, getStartValue, onResize, onEnd, sensitivi
 enableCustomizeDrag(musicPill, "musicPos");
 enableCustomizeDrag(clockGroup, "clockPos");
 if (weatherPill) enableCustomizeDrag(weatherPill, "weatherPos");
+
+clockStyleSelect?.addEventListener("change", () => {
+  settings.clockStyle = clockStyleSelect.value;
+  saveSettings();
+  applySettings();
+});
+
+clockColor1?.addEventListener("input", () => {
+  if (settings.clockStyle === "solid") {
+    settings.clockColor = clockColor1.value;
+  } else {
+    settings.clockGrad1 = clockColor1.value;
+  }
+  saveSettings();
+  applySettings();
+});
+
+clockColor2?.addEventListener("input", () => {
+  settings.clockGrad2 = clockColor2.value;
+  saveSettings();
+  applySettings();
+});
 
 attachCornerResizeHandles(
   clockGroup,
