@@ -4,6 +4,20 @@
   <p>A minimal, macOS-inspired Chrome New Tab extension featuring glassmorphic typography, live YouTube Music integration, freely draggable desktop shortcuts, and mood-based themes.</p>
 </div>
 
+## Screenshots
+
+### Album Art Ambience & Dynamic Clock Colors
+*Automatically blurs the playing track's album art into the wallpaper and adapts the clock gradient to match the cover.*
+
+![ToadUI Album Art Mode](assets/screenshots/album-art-mode.jpg)
+
+### Dynamic Mountain Wallpaper (Day & Sunset)
+*When no music is active, ToadUI smoothly blends through a 24-hour sun cycle (`night → sunset → dawn → day → dawn → sunset → night`).*
+
+![ToadUI Dynamic Mountain Day](assets/screenshots/mountain-day.jpg)
+
+![ToadUI Dynamic Mountain Sunset](assets/screenshots/mountain-sunset.jpg)
+
 ## Features
 
 - **Glassmorphic Display Clock**: Uses **Esperano** by default with a translucent gradient fill, plus a built-in font switcher and custom font import (`.ttf`, `.otf`, `.woff`, `.woff2`).
