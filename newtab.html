@@ -454,9 +454,19 @@
           </div>
           <select id="setting-visualizer" class="customize-select" aria-label="Music Visualizer">
             <option value="off">Off (Default)</option>
+            <option value="beat">Subtle Image Beat</option>
             <option value="drift">Gaussian Drift</option>
             <option value="bars">Spectrum Bars</option>
+            <option value="ring">Glow Aura</option>
           </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Live Beat Sync</span>
+            <span id="live-sync-status" class="setting-desc">Capture music tab audio for real FFT beat sync</span>
+          </div>
+          <button type="button" id="live-beat-sync-btn" class="modal-btn">Start Sync</button>
         </div>
 
         <div class="setting-block">

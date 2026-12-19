@@ -186,6 +186,8 @@ const settingWallpaperMode = document.getElementById("setting-wallpaper-mode");
 const mountainTimeRow = document.getElementById("mountain-time-row");
 const settingMountainTime = document.getElementById("setting-mountain-time");
 const settingVisualizer = document.getElementById("setting-visualizer");
+const liveBeatSyncBtn = document.getElementById("live-beat-sync-btn");
+const liveSyncStatus = document.getElementById("live-sync-status");
 const pillVisualizerEl = document.getElementById("pill-visualizer");
 const settingClockSize = document.getElementById("setting-clock-size");
 const clockSizeVal = document.getElementById("clock-size-val");
@@ -376,9 +378,10 @@ function applySettings() {
   if (settingShowWeather) settingShowWeather.checked = settings.showWeather;
   settingAlbumBg.checked = settings.syncAlbumBg;
   const mode = settings.visualizerMode || "off";
-  settingVisualizer.value = mode === "pulse" ? "off" : mode;
+  settingVisualizer.value = ["off", "beat", "drift", "bars", "ring"].includes(mode) ? mode : "off";
   pillVisualizerEl.classList.toggle("hidden", mode !== "bars");
   bgBlurDrift.classList.toggle("hidden", mode !== "drift");
+  musicPill.classList.toggle("viz-ring", mode === "ring");
   settingClockSize.value = settings.clockSizeVh;
   musicStyleSelect.value = settings.musicStyle || "pill";
   clockSizeVal.textContent = `${settings.clockSizeVh}vh`;
@@ -1589,17 +1592,130 @@ for (let i = 0; i < VIZ_BAR_COUNT; i++) {
   vizBars.push(bar);
 }
 
+let liveStream = null;
+let liveAudioCtx = null;
+let liveAnalyser = null;
+let liveFreqData = null;
+
+function stopLiveBeatSync() {
+  if (liveStream) {
+    liveStream.getTracks().forEach((tr) => tr.stop());
+    liveStream = null;
+  }
+  if (liveAudioCtx) {
+    liveAudioCtx.close().catch(() => {});
+    liveAudioCtx = null;
+  }
+  liveAnalyser = null;
+  liveFreqData = null;
+  if (liveBeatSyncBtn) liveBeatSyncBtn.textContent = "Start Sync";
+  if (liveSyncStatus) liveSyncStatus.textContent = "Capture music tab audio for real FFT beat sync";
+}
+
+async function startLiveBeatSync() {
+  if (liveAnalyser) {
+    stopLiveBeatSync();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: true,
+    });
+    stream.getVideoTracks().forEach((tr) => tr.stop());
+
+    const audioTrack = stream.getAudioTracks()[0];
+    if (!audioTrack) {
+      stream.getTracks().forEach((tr) => tr.stop());
+      if (liveSyncStatus) liveSyncStatus.textContent = "No audio track shared — check 'Share tab audio'";
+      return;
+    }
+
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    liveAudioCtx = new Ctx();
+    const source = liveAudioCtx.createMediaStreamSource(new MediaStream([audioTrack]));
+    liveAnalyser = liveAudioCtx.createAnalyser();
+    liveAnalyser.fftSize = 256;
+    liveAnalyser.smoothingTimeConstant = 0.72;
+    source.connect(liveAnalyser);
+    liveFreqData = new Uint8Array(liveAnalyser.frequencyBinCount);
+    liveStream = stream;
+
+    audioTrack.addEventListener("ended", stopLiveBeatSync);
+
+    if (liveBeatSyncBtn) liveBeatSyncBtn.textContent = "Stop Sync";
+    if (liveSyncStatus) liveSyncStatus.textContent = "Live audio FFT active";
+
+    // Auto-enable a visualizer if currently Off
+    if (settings.visualizerMode === "off") {
+      settings.visualizerMode = "beat";
+      saveSettings();
+      applySettings();
+    }
+  } catch {
+    stopLiveBeatSync();
+  }
+}
+
+liveBeatSyncBtn?.addEventListener("click", startLiveBeatSync);
+
 function startVisualizerLoop() {
+  let beatEnergy = 0;
   const smoothBands = new Array(VIZ_BAR_COUNT).fill(0);
+  const bandRanges = [
+    [0, 1], [2, 3], [4, 6], [7, 10],
+    [11, 15], [16, 22], [23, 32], [33, 48],
+  ];
 
   function frame(nowMs) {
     const isPlaying = Boolean(latestMusicState?.isPlaying && latestMusicState?.hasTrack);
     const mode = settings.visualizerMode || "off";
     const t = nowMs * 0.001;
 
+    let realBass = null;
+    let realBands = null;
+    if (liveAnalyser && liveFreqData) {
+      liveAnalyser.getByteFrequencyData(liveFreqData);
+      let bSum = 0;
+      for (let i = 0; i <= 4; i++) bSum += liveFreqData[i];
+      realBass = bSum / (5 * 255);
+      realBands = bandRanges.map(([s, e]) => {
+        let sum = 0;
+        for (let i = s; i <= e; i++) sum += liveFreqData[i];
+        return sum / ((e - s + 1) * 255);
+      });
+    }
+
+    if (mode === "beat") {
+      const target = realBass !== null
+        ? Math.min(1, realBass * 1.15)
+        : isPlaying
+          ? 0.2 + 0.55 * Math.pow(Math.max(0, Math.sin(t * 4.4)), 3) + 0.25 * (0.5 + 0.5 * Math.sin(t * 1.7))
+          : 0;
+      beatEnergy += (target - beatEnergy) * (target > beatEnergy ? 0.42 : 0.14);
+      document.documentElement.style.setProperty("--beat-scale", (1.06 + beatEnergy * 0.04).toFixed(4));
+      document.documentElement.style.setProperty("--beat-bright", (0.85 + beatEnergy * 0.16).toFixed(3));
+      document.documentElement.style.setProperty("--beat-glow", `${(beatEnergy * 14).toFixed(1)}px`);
+    } else {
+      beatEnergy = 0;
+      document.documentElement.style.setProperty("--beat-scale", "1.06");
+      document.documentElement.style.setProperty("--beat-bright", "0.88");
+      document.documentElement.style.setProperty("--beat-glow", "0px");
+    }
+
+    if (mode === "ring") {
+      const pulse = realBass !== null
+        ? Math.min(1, realBass * 1.2)
+        : isPlaying
+          ? 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * 4.2)), 2)
+          : 0;
+      musicPill.style.setProperty("--aura-blur", `${(pulse * 28).toFixed(1)}px`);
+      musicPill.style.setProperty("--aura-spread", `${(pulse * 5).toFixed(1)}px`);
+      musicPill.style.setProperty("--aura-alpha", (pulse * 0.3).toFixed(3));
+    }
+
     if (mode === "drift") {
-      // Smoothly roam localized Gaussian blur patches across different parts of the image
-      const speed = isPlaying ? 1 : 0.35;
+      const speed = realBass !== null ? 0.4 + realBass * 1.6 : isPlaying ? 1 : 0.35;
       const x1 = 50 + 34 * Math.sin(t * 0.42 * speed) + 10 * Math.cos(t * 0.71 * speed);
       const y1 = 50 + 32 * Math.cos(t * 0.37 * speed) + 10 * Math.sin(t * 0.63 * speed);
       const x2 = 50 + 36 * Math.cos(t * 0.31 * speed + 1.4) + 8 * Math.sin(t * 0.59 * speed);
@@ -1611,10 +1727,12 @@ function startVisualizerLoop() {
       bgBlurDrift.style.setProperty("--drift-y2", `${y2.toFixed(1)}%`);
     } else if (mode === "bars") {
       for (let i = 0; i < vizBars.length; i++) {
-        const targetBand = isPlaying
-          ? Math.max(0.1, Math.min(1, 0.45 + 0.35 * Math.sin(t * 6.8 + i * 0.95) + 0.2 * Math.cos(t * 10.4 - i * 1.3)))
-          : 0;
-        smoothBands[i] += (targetBand - smoothBands[i]) * 0.25;
+        const targetBand = realBands !== null
+          ? realBands[i]
+          : isPlaying
+            ? Math.max(0.1, Math.min(1, 0.45 + 0.35 * Math.sin(t * 6.8 + i * 0.95) + 0.2 * Math.cos(t * 10.4 - i * 1.3)))
+            : 0;
+        smoothBands[i] += (targetBand - smoothBands[i]) * (realBands !== null ? 0.45 : 0.25);
 
         const h = Math.max(4, Math.min(20, 4 + smoothBands[i] * 16));
         vizBars[i].style.height = `${h.toFixed(1)}px`;
