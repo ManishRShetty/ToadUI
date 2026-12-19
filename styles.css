@@ -18,6 +18,8 @@
   --clock-size: 46vh;
   --music-scale: 1;
   --bg-blur: 11px;
+  --bg-size: cover;
+  --bg-repeat: no-repeat;
   --bg-transition: 1s cubic-bezier(0.22, 1, 0.36, 1);
   --beat-scale: 1.06;
   --beat-bright: 0.88;
@@ -78,7 +80,8 @@ body {
 
 .bg-custom-layer {
   z-index: 1;
-  background-size: cover;
+  background-size: var(--bg-size, cover);
+  background-repeat: var(--bg-repeat, no-repeat);
   background-position: center;
   filter: blur(var(--bg-blur)) saturate(1.1) brightness(0.9);
   transform: scale(1.06);
@@ -92,7 +95,8 @@ body {
 
 .bg-art-layer {
   z-index: 2;
-  background-size: cover;
+  background-size: var(--bg-size, cover);
+  background-repeat: var(--bg-repeat, no-repeat);
   background-position: center;
   filter: blur(var(--bg-blur)) saturate(1.2) brightness(0.88);
   transform: scale(1.06);
@@ -106,6 +110,8 @@ body {
 }
 
 .bg-art-layer.is-mountain {
+  background-size: cover;
+  background-repeat: no-repeat;
   filter: brightness(0.92);
   transform: scale(1.01);
   transition: opacity 4.5s ease-in-out;

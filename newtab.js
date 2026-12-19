@@ -102,6 +102,7 @@ const DEFAULT_SETTINGS = {
   clockSizeVh: 46,
   bgBlurPx: 11,
   bgTransition: "smooth",
+  bgFill: "cover",
   customBg: "",
   clockFont: "esperano",
   clockStyle: "glass",
@@ -191,6 +192,7 @@ const clockSizeVal = document.getElementById("clock-size-val");
 const settingBgBlur = document.getElementById("setting-bg-blur");
 const bgBlurVal = document.getElementById("bg-blur-val");
 const settingBgTransition = document.getElementById("setting-bg-transition");
+const settingBgFill = document.getElementById("setting-bg-fill");
 const settingBgUrl = document.getElementById("setting-bg-url");
 const applyBgUrlBtn = document.getElementById("apply-bg-url-btn");
 const settingBgFile = document.getElementById("setting-bg-file");
@@ -338,6 +340,17 @@ function applySettings() {
   const trKey = settings.bgTransition in transitionMap ? settings.bgTransition : "smooth";
   document.documentElement.style.setProperty("--bg-transition", transitionMap[trKey]);
   if (settingBgTransition) settingBgTransition.value = trKey;
+
+  const fillMap = {
+    cover: { size: "cover", repeat: "no-repeat" },
+    contain: { size: "contain", repeat: "no-repeat" },
+    stretch: { size: "100% 100%", repeat: "no-repeat" },
+    tile: { size: "auto", repeat: "repeat" },
+  };
+  const fillKey = settings.bgFill in fillMap ? settings.bgFill : "cover";
+  document.documentElement.style.setProperty("--bg-size", fillMap[fillKey].size);
+  document.documentElement.style.setProperty("--bg-repeat", fillMap[fillKey].repeat);
+  if (settingBgFill) settingBgFill.value = fillKey;
 
   // Custom background
   if (settings.customBg) {
@@ -1527,6 +1540,12 @@ settingBgBlur.addEventListener("input", () => {
 
 settingBgTransition?.addEventListener("change", () => {
   settings.bgTransition = settingBgTransition.value;
+  saveSettings();
+  applySettings();
+});
+
+settingBgFill?.addEventListener("change", () => {
+  settings.bgFill = settingBgFill.value;
   saveSettings();
   applySettings();
 });
